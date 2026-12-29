@@ -171,7 +171,24 @@ export default defineDocs({
     email: <Mail size={13} />,
   },
 
-  sidebar: { enabled: true, flat: true, collapsible: false },
+  sidebar: {
+    enabled: true,
+    flat: true,
+    collapsible: false,
+    banner: (
+      <a
+        href="/docs"
+        style={{
+          display: "block",
+          fontWeight: 700,
+          padding: "0.5rem 0.75rem",
+          textDecoration: "none",
+        }}
+      >
+        Learning Path
+      </a>
+    ),
+  },
   breadcrumb: { enabled: true },
 
   readingTime: { enabled: true, wordsPerMinute: 220 },
