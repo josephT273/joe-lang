@@ -61,6 +61,9 @@ int main(int argc, char **argv) {
     JoeAst ast;
     joe_ast_init(&ast);
     joe_parse(&source, &tokens, &ast, &diagnostics);
+    if (diagnostics.count == 0) {
+        joe_check(&source, &ast, &diagnostics);
+    }
     if (json) {
         joe_diagnostics_print_json(&source, &diagnostics);
     } else {

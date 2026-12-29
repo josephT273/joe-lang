@@ -139,6 +139,13 @@ static void parse_type(Parser *parser) {
     error_current(parser, "JOE2001", "expected a type");
 }
 
+static JoeSpan parse_type_span(Parser *parser) {
+    JoeSpan start = peek(parser)->span;
+    parse_type(parser);
+    JoeSpan end = previous(parser)->span;
+    return join(start, end);
+}
+
 static void parse_type_parameters(Parser *parser) {
     if (!match(parser, JOE_TOK_LESS)) {
         return;
@@ -155,8 +162,11 @@ static void parse_parameter_list(Parser *parser, JoeAstId owner) {
         const JoeToken *param_start = peek(parser);
         expect(parser, JOE_TOK_IDENTIFIER, "expected parameter name");
         expect(parser, JOE_TOK_COLON, "expected ':' after parameter name");
-        parse_type(parser);
-        child(parser, owner, node(parser, JOE_AST_PARAM, param_start->span));
+        JoeSpan type_span = parse_type_span(parser);
+        JoeAstId parameter = node(parser, JOE_AST_PARAM, param_start->span);
+        parser->ast->nodes[parameter - 1].name_span = param_start->span;
+        parser->ast->nodes[parameter - 1].type_span = type_span;
+        child(parser, owner, parameter);
         if (!match(parser, JOE_TOK_COMMA)) {
             break;
         }
@@ -436,14 +446,18 @@ static JoeAstId parse_block(Parser *parser) {
         if (match(parser, JOE_TOK_LET)) {
             const JoeToken *let_start = previous(parser);
             (void)match(parser, JOE_TOK_MUT);
+            const JoeToken *binding = peek(parser);
             expect(parser, JOE_TOK_IDENTIFIER, "expected binding name");
+            JoeSpan type_span = joe_span(0, 0);
             if (match(parser, JOE_TOK_COLON)) {
-                parse_type(parser);
+                type_span = parse_type_span(parser);
             }
             expect(parser, JOE_TOK_EQUAL, "expected '=' in let binding");
             statement = node(parser, JOE_AST_LET,
                              join(let_start->span,
-                                  parser->tokens->items[parser->current - 1].span));
+                                   parser->tokens->items[parser->current - 1].span));
+            parser->ast->nodes[statement - 1].name_span = binding->span;
+            parser->ast->nodes[statement - 1].type_span = type_span;
             child(parser, statement, parse_expression(parser, 0));
         } else if (match(parser, JOE_TOK_RETURN)) {
             const JoeToken *return_start = previous(parser);
@@ -561,12 +575,14 @@ static JoeAstId parse_enum(Parser *parser) {
 static JoeAstId parse_function_signature(Parser *parser, JoeAstKind kind,
                                          bool has_body) {
     const JoeToken *start = previous(parser);
+    const JoeToken *name = peek(parser);
     expect(parser, JOE_TOK_IDENTIFIER, "expected function name");
     parse_type_parameters(parser);
     JoeAstId function = node(parser, kind, start->span);
+    parser->ast->nodes[function - 1].name_span = name->span;
     parse_parameter_list(parser, function);
     if (match(parser, JOE_TOK_ARROW)) {
-        parse_type(parser);
+        parser->ast->nodes[function - 1].type_span = parse_type_span(parser);
     }
     if (has_body) {
         child(parser, function, parse_block(parser));
@@ -623,11 +639,14 @@ static JoeAstId parse_impl(Parser *parser) {
 
 static JoeAstId parse_const(Parser *parser) {
     const JoeToken *start = previous(parser);
+    const JoeToken *name = peek(parser);
     expect(parser, JOE_TOK_IDENTIFIER, "expected constant name");
     expect(parser, JOE_TOK_COLON, "expected ':' after constant name");
-    parse_type(parser);
+    JoeSpan type_span = parse_type_span(parser);
     expect(parser, JOE_TOK_EQUAL, "expected '=' in constant declaration");
     JoeAstId constant = node(parser, JOE_AST_CONST, start->span);
+    parser->ast->nodes[constant - 1].name_span = name->span;
+    parser->ast->nodes[constant - 1].type_span = type_span;
     child(parser, constant, parse_expression(parser, 0));
     (void)match(parser, JOE_TOK_SEMICOLON);
     return constant;

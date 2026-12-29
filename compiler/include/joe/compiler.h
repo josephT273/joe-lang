@@ -5,6 +5,7 @@
 #include "joe/diagnostic.h"
 #include "joe/parser.h"
 #include "joe/source.h"
+#include "joe/sema.h"
 #include "joe/token.h"
 
 #endif

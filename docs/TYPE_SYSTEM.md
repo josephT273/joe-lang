@@ -79,3 +79,20 @@ while declarations and literals provide types outward. The compiler should
 report the first meaningful mismatch, show inferred types where useful, and
 avoid cascades from one unresolved type variable.
 
+## Phase 2 implementation status
+
+The current semantic checker implements the initial subset of this design:
+
+- primitive `bool`, `char`, integer, floating-point, and string identities;
+- lexical scopes for function parameters and local `let` bindings;
+- unresolved-name and duplicate-local diagnostics;
+- local inference from literal, name, operator, and call expressions;
+- basic checks for arithmetic, logical operators, comparisons, conditions,
+  return expressions, and function argument counts.
+
+Composite layouts, generic constraints, module resolution, interface checking,
+and full coercion rules remain unspecified implementation work. Unknown
+user-defined types are therefore retained as unresolved semantic placeholders
+until those declarations are implemented; they are not treated as proven
+compatible types.
+

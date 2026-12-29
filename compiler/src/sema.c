@@ -1,0 +1,485 @@
+#include "joe/sema.h"
+
+#include <string.h>
+
+typedef enum {
+    TYPE_UNKNOWN,
+    TYPE_ERROR,
+    TYPE_UNIT,
+    TYPE_BOOL,
+    TYPE_CHAR,
+    TYPE_INT,
+    TYPE_FLOAT,
+    TYPE_STRING,
+    TYPE_FUNCTION
+} TypeKind;
+
+typedef struct {
+    TypeKind kind;
+    unsigned bits;
+    bool signedness;
+} Type;
+
+typedef struct {
+    JoeSpan name;
+    Type type;
+    JoeAstId declaration;
+    unsigned depth;
+} Symbol;
+
+#define MAX_SYMBOLS 512
+
+typedef struct {
+    const JoeSource *source;
+    const JoeAst *ast;
+    JoeDiagnosticBag *diagnostics;
+    Symbol symbols[MAX_SYMBOLS];
+    size_t symbol_count;
+    unsigned depth;
+    Type current_return;
+} Checker;
+
+static Type type_unknown(void) {
+    return (Type){TYPE_UNKNOWN, 0, false};
+}
+
+static Type type_error(void) {
+    return (Type){TYPE_ERROR, 0, false};
+}
+
+static Type type_int(unsigned bits, bool signedness) {
+    return (Type){TYPE_INT, bits, signedness};
+}
+
+static bool span_valid(JoeSpan span) {
+    return span.end > span.start;
+}
+
+static bool source_text_is(const Checker *checker, JoeSpan span,
+                           const char *text) {
+    size_t length = strlen(text);
+    return span.end >= span.start && span.end - span.start == length &&
+        span.end <= checker->source->length &&
+        memcmp(checker->source->text + span.start, text, length) == 0;
+}
+
+static void error_at(Checker *checker, JoeSpan span, const char *code,
+                     const char *message) {
+    joe_diagnostics_add(checker->diagnostics, JOE_DIAG_ERROR, code, span,
+                        message);
+}
+
+static Type type_from_span(const Checker *checker, JoeSpan span) {
+    if (!span_valid(span)) {
+        return type_unknown();
+    }
+    if (source_text_is(checker, span, "bool")) {
+        return (Type){TYPE_BOOL, 1, false};
+    }
+    if (source_text_is(checker, span, "char")) {
+        return (Type){TYPE_CHAR, 32, false};
+    }
+    if (source_text_is(checker, span, "String") ||
+        source_text_is(checker, span, "str")) {
+        return (Type){TYPE_STRING, 0, false};
+    }
+    if (source_text_is(checker, span, "f32")) {
+        return (Type){TYPE_FLOAT, 32, true};
+    }
+    if (source_text_is(checker, span, "f64")) {
+        return (Type){TYPE_FLOAT, 64, true};
+    }
+    const char *text = checker->source->text + span.start;
+    size_t length = span.end - span.start;
+    if ((length == 2 || length == 3 || length == 4) &&
+        (text[0] == 'i' || text[0] == 'u')) {
+        unsigned bits = 0;
+        for (size_t i = 1; i < length; ++i) {
+            if (text[i] < '0' || text[i] > '9') {
+                return type_unknown();
+            }
+            bits = bits * 10u + (unsigned)(text[i] - '0');
+        }
+        if (bits == 8 || bits == 16 || bits == 32 ||
+            bits == 64 || bits == 128) {
+            return type_int(bits, text[0] == 'i');
+        }
+    }
+    return type_unknown();
+}
+
+static bool type_equal(Type left, Type right) {
+    if (left.kind == TYPE_UNKNOWN || right.kind == TYPE_UNKNOWN ||
+        left.kind == TYPE_ERROR || right.kind == TYPE_ERROR) {
+        return true;
+    }
+    return left.kind == right.kind && left.bits == right.bits &&
+        left.signedness == right.signedness;
+}
+
+static bool is_numeric(Type type) {
+    return type.kind == TYPE_INT || type.kind == TYPE_FLOAT;
+}
+
+static bool name_equal(const Checker *checker, JoeSpan left, JoeSpan right) {
+    size_t left_length = left.end - left.start;
+    return left_length == right.end - right.start &&
+        left.end <= checker->source->length && right.end <= checker->source->length &&
+        memcmp(checker->source->text + left.start,
+               checker->source->text + right.start, left_length) == 0;
+}
+
+static Symbol *lookup(Checker *checker, JoeSpan name) {
+    for (size_t i = checker->symbol_count; i > 0; --i) {
+        Symbol *symbol = &checker->symbols[i - 1];
+        if (symbol->depth <= checker->depth &&
+            name_equal(checker, symbol->name, name)) {
+            return symbol;
+        }
+    }
+    return NULL;
+}
+
+static void declare(Checker *checker, JoeSpan name, Type type,
+                    JoeAstId declaration) {
+    if (!span_valid(name)) {
+        return;
+    }
+    for (size_t i = checker->symbol_count; i > 0; --i) {
+        Symbol *existing = &checker->symbols[i - 1];
+        if (existing->depth < checker->depth) {
+            break;
+        }
+        if (existing->depth == checker->depth &&
+            name_equal(checker, existing->name, name)) {
+            error_at(checker, name, "JOE3001", "duplicate declaration");
+            return;
+        }
+    }
+    if (checker->symbol_count == MAX_SYMBOLS) {
+        error_at(checker, name, "JOE3000", "too many declarations in scope");
+        return;
+    }
+    checker->symbols[checker->symbol_count++] =
+        (Symbol){name, type, declaration, checker->depth};
+}
+
+static void enter_scope(Checker *checker) {
+    ++checker->depth;
+}
+
+static void leave_scope(Checker *checker) {
+    if (checker->depth > 0) {
+        --checker->depth;
+    }
+}
+
+static Type check_expression(Checker *checker, JoeAstId id);
+static void check_statement(Checker *checker, JoeAstId id);
+
+static Type literal_type(JoeTokenKind token) {
+    switch (token) {
+    case JOE_TOK_TRUE:
+    case JOE_TOK_FALSE: return (Type){TYPE_BOOL, 1, false};
+    case JOE_TOK_CHAR: return (Type){TYPE_CHAR, 32, false};
+    case JOE_TOK_STRING: return (Type){TYPE_STRING, 0, false};
+    case JOE_TOK_FLOAT: return (Type){TYPE_FLOAT, 64, true};
+    case JOE_TOK_INTEGER: return type_int(32, true);
+    default: return type_unknown();
+    }
+}
+
+static JoeAstId first_child(const Checker *checker, JoeAstId id) {
+    return checker->ast->nodes[id - 1].first_child;
+}
+
+static JoeAstId next_child(const Checker *checker, JoeAstId id) {
+    return checker->ast->nodes[id - 1].next_sibling;
+}
+
+static Type check_call(Checker *checker, JoeAstId id) {
+    JoeAstId callee = first_child(checker, id);
+    Type callee_type = check_expression(checker, callee);
+    Symbol *function = NULL;
+    if (callee != JOE_AST_NONE &&
+        checker->ast->nodes[callee - 1].kind == JOE_AST_NAME) {
+        function = lookup(checker, checker->ast->nodes[callee - 1].span);
+    }
+    unsigned argument_count = 0;
+    for (JoeAstId argument = next_child(checker, callee);
+         argument != JOE_AST_NONE; argument = next_child(checker, argument)) {
+        (void)check_expression(checker, argument);
+        ++argument_count;
+    }
+    if (function != NULL && function->type.kind == TYPE_FUNCTION) {
+        unsigned parameter_count = 0;
+        for (JoeAstId child = first_child(checker, function->declaration);
+             child != JOE_AST_NONE; child = next_child(checker, child)) {
+            if (checker->ast->nodes[child - 1].kind == JOE_AST_PARAM) {
+                ++parameter_count;
+            }
+        }
+        if (parameter_count != argument_count) {
+            error_at(checker, checker->ast->nodes[id - 1].span, "JOE3004",
+                     "function argument count does not match its parameters");
+        }
+        return type_from_span(checker,
+                              checker->ast->nodes[function->declaration - 1]
+                                  .type_span);
+    }
+    if (callee_type.kind != TYPE_UNKNOWN && callee_type.kind != TYPE_FUNCTION) {
+        error_at(checker, checker->ast->nodes[callee - 1].span, "JOE3005",
+                 "expression is not callable");
+    }
+    return type_unknown();
+}
+
+static Type check_expression(Checker *checker, JoeAstId id) {
+    if (id == JOE_AST_NONE) {
+        return type_unknown();
+    }
+    const JoeAstNode *node = &checker->ast->nodes[id - 1];
+    switch (node->kind) {
+    case JOE_AST_NAME: {
+        Symbol *symbol = lookup(checker, node->span);
+        if (symbol == NULL) {
+            error_at(checker, node->span, "JOE3002", "unresolved name");
+            return type_error();
+        }
+        return symbol->type;
+    }
+    case JOE_AST_LITERAL:
+        return literal_type(node->token_kind);
+    case JOE_AST_CALL:
+        return check_call(checker, id);
+    case JOE_AST_FIELD_ACCESS:
+        (void)check_expression(checker, first_child(checker, id));
+        return type_unknown();
+    case JOE_AST_INDEX: {
+        JoeAstId base = first_child(checker, id);
+        JoeAstId index = next_child(checker, base);
+        Type base_type = check_expression(checker, base);
+        Type index_type = check_expression(checker, index);
+        if (index_type.kind != TYPE_UNKNOWN && index_type.kind != TYPE_INT) {
+            error_at(checker, checker->ast->nodes[index - 1].span, "JOE3006",
+                     "index expression must be an integer");
+        }
+        return base_type;
+    }
+    case JOE_AST_UNARY: {
+        Type operand = check_expression(checker, first_child(checker, id));
+        if (node->token_kind == JOE_TOK_BANG &&
+            operand.kind != TYPE_BOOL && operand.kind != TYPE_UNKNOWN) {
+            error_at(checker, node->span, "JOE3007",
+                     "logical negation requires bool");
+        } else if ((node->token_kind == JOE_TOK_MINUS ||
+                    node->token_kind == JOE_TOK_STAR) &&
+                   !is_numeric(operand) && operand.kind != TYPE_UNKNOWN) {
+            error_at(checker, node->span, "JOE3008",
+                     "unary numeric operator requires a numeric value");
+        }
+        return node->token_kind == JOE_TOK_BANG ?
+            (Type){TYPE_BOOL, 1, false} : operand;
+    }
+    case JOE_AST_BINARY: {
+        JoeAstId left_id = first_child(checker, id);
+        Type left = check_expression(checker, left_id);
+        Type right = check_expression(checker, next_child(checker, left_id));
+        JoeTokenKind operator = node->token_kind;
+        if (operator == JOE_TOK_AND_AND || operator == JOE_TOK_OR_OR) {
+            if ((left.kind != TYPE_BOOL && left.kind != TYPE_UNKNOWN) ||
+                (right.kind != TYPE_BOOL && right.kind != TYPE_UNKNOWN)) {
+                error_at(checker, node->span, "JOE3009",
+                         "logical operators require bool operands");
+            }
+            return (Type){TYPE_BOOL, 1, false};
+        }
+        if (operator == JOE_TOK_EQUAL_EQUAL || operator == JOE_TOK_BANG_EQUAL ||
+            operator == JOE_TOK_LESS || operator == JOE_TOK_LESS_EQUAL ||
+            operator == JOE_TOK_GREATER || operator == JOE_TOK_GREATER_EQUAL) {
+            if (!type_equal(left, right)) {
+                error_at(checker, node->span, "JOE3010",
+                         "comparison operands have different types");
+            }
+            return (Type){TYPE_BOOL, 1, false};
+        }
+        if (!type_equal(left, right) ||
+            (!is_numeric(left) && left.kind != TYPE_UNKNOWN)) {
+            error_at(checker, node->span, "JOE3011",
+                     "arithmetic operands must have the same numeric type");
+        }
+        return left;
+    }
+    case JOE_AST_CONSTRUCTOR:
+        for (JoeAstId child = next_child(checker, first_child(checker, id));
+             child != JOE_AST_NONE; child = next_child(checker, child)) {
+            (void)check_expression(checker, next_child(checker, child));
+        }
+        return type_unknown();
+    case JOE_AST_CLOSURE:
+        return (Type){TYPE_FUNCTION, 0, false};
+    case JOE_AST_BLOCK:
+        for (JoeAstId child = first_child(checker, id); child != JOE_AST_NONE;
+             child = next_child(checker, child)) {
+            check_statement(checker, child);
+        }
+        return type_unknown();
+    case JOE_AST_IF: {
+        JoeAstId condition = first_child(checker, id);
+        Type condition_type = check_expression(checker, condition);
+        if (condition_type.kind != TYPE_BOOL &&
+            condition_type.kind != TYPE_UNKNOWN) {
+            error_at(checker, checker->ast->nodes[condition - 1].span, "JOE3012",
+                     "if condition must be bool");
+        }
+        for (JoeAstId child = next_child(checker, condition);
+             child != JOE_AST_NONE; child = next_child(checker, child)) {
+            (void)check_expression(checker, child);
+        }
+        return type_unknown();
+    }
+    case JOE_AST_MATCH: {
+        JoeAstId scrutinee = first_child(checker, id);
+        (void)check_expression(checker, scrutinee);
+        for (JoeAstId arm = next_child(checker, scrutinee);
+             arm != JOE_AST_NONE; arm = next_child(checker, arm)) {
+            JoeAstId arm_child = next_child(checker, first_child(checker, arm));
+            if (arm_child != JOE_AST_NONE) {
+                if (checker->ast->nodes[arm_child - 1].kind ==
+                    JOE_AST_MATCH_GUARD) {
+                    Type guard = check_expression(checker,
+                                                  first_child(checker, arm_child));
+                    if (guard.kind != TYPE_BOOL &&
+                        guard.kind != TYPE_UNKNOWN) {
+                        error_at(checker, checker->ast->nodes[arm_child - 1].span,
+                                 "JOE3013", "match guard must be bool");
+                    }
+                    arm_child = next_child(checker, arm_child);
+                }
+                (void)check_expression(checker, arm_child);
+            }
+        }
+        return type_unknown();
+    }
+    default:
+        return type_unknown();
+    }
+}
+
+static void check_statement(Checker *checker, JoeAstId id) {
+    const JoeAstNode *node = &checker->ast->nodes[id - 1];
+    switch (node->kind) {
+    case JOE_AST_LET: {
+        JoeAstId initializer = first_child(checker, id);
+        Type actual = check_expression(checker, initializer);
+        Type declared = type_from_span(checker, node->type_span);
+        if (span_valid(node->type_span) && !type_equal(declared, actual)) {
+            error_at(checker, node->type_span, "JOE3014",
+                     "initializer type does not match binding type");
+        }
+        declare(checker, node->name_span,
+                span_valid(node->type_span) ? declared : actual, id);
+        break;
+    }
+    case JOE_AST_RETURN: {
+        Type actual = type_unknown();
+        if (first_child(checker, id) != JOE_AST_NONE) {
+            actual = check_expression(checker, first_child(checker, id));
+        }
+        if (!type_equal(checker->current_return, actual)) {
+            error_at(checker, node->span, "JOE3015",
+                     "return expression does not match function return type");
+        }
+        break;
+    }
+    case JOE_AST_WHILE: {
+        JoeAstId condition = first_child(checker, id);
+        Type type = check_expression(checker, condition);
+        if (type.kind != TYPE_BOOL && type.kind != TYPE_UNKNOWN) {
+            error_at(checker, checker->ast->nodes[condition - 1].span, "JOE3016",
+                     "while condition must be bool");
+        }
+        check_expression(checker, next_child(checker, condition));
+        break;
+    }
+    case JOE_AST_FOR:
+        (void)check_expression(checker, next_child(checker,
+                                  first_child(checker, id)));
+        check_expression(checker, next_child(checker,
+                            next_child(checker, first_child(checker, id))));
+        break;
+    case JOE_AST_EXPR_STMT:
+        (void)check_expression(checker, first_child(checker, id));
+        break;
+    case JOE_AST_UNSAFE:
+        if (first_child(checker, id) != JOE_AST_NONE) {
+            check_expression(checker, first_child(checker, id));
+        }
+        break;
+    case JOE_AST_BLOCK:
+        enter_scope(checker);
+        for (JoeAstId child = first_child(checker, id); child != JOE_AST_NONE;
+             child = next_child(checker, child)) {
+            check_statement(checker, child);
+        }
+        leave_scope(checker);
+        break;
+    default:
+        (void)check_expression(checker, id);
+        break;
+    }
+}
+
+static void check_function(Checker *checker, JoeAstId function) {
+    const JoeAstNode *node = &checker->ast->nodes[function - 1];
+    checker->current_return = type_from_span(checker, node->type_span);
+    enter_scope(checker);
+    for (JoeAstId child = first_child(checker, function);
+         child != JOE_AST_NONE; child = next_child(checker, child)) {
+        const JoeAstNode *child_node = &checker->ast->nodes[child - 1];
+        if (child_node->kind == JOE_AST_PARAM) {
+            declare(checker, child_node->name_span,
+                    type_from_span(checker, child_node->type_span), child);
+        } else if (child_node->kind == JOE_AST_BLOCK) {
+            check_statement(checker, child);
+        }
+    }
+    leave_scope(checker);
+}
+
+bool joe_check(const JoeSource *source, const JoeAst *ast,
+               JoeDiagnosticBag *diagnostics) {
+    Checker checker = {0};
+    checker.source = source;
+    checker.ast = ast;
+    checker.diagnostics = diagnostics;
+    checker.current_return = type_unknown();
+    JoeAstId root = ast->root;
+    for (JoeAstId child = first_child(&checker, root); child != JOE_AST_NONE;
+         child = next_child(&checker, child)) {
+        JoeAstNode *node = &ast->nodes[child - 1];
+        if (node->kind == JOE_AST_FN) {
+            declare(&checker, node->name_span,
+                    (Type){TYPE_FUNCTION, 0, false}, child);
+        } else if (node->kind == JOE_AST_CONST) {
+            declare(&checker, node->name_span,
+                    type_from_span(&checker, node->type_span), child);
+        } else if (node->kind == JOE_AST_UNSAFE &&
+                   first_child(&checker, child) != JOE_AST_NONE) {
+            JoeAstId function = first_child(&checker, child);
+            declare(&checker, ast->nodes[function - 1].name_span,
+                    (Type){TYPE_FUNCTION, 0, false}, function);
+        }
+    }
+    for (JoeAstId child = first_child(&checker, root); child != JOE_AST_NONE;
+         child = next_child(&checker, child)) {
+        JoeAstKind kind = ast->nodes[child - 1].kind;
+        if (kind == JOE_AST_FN) {
+            check_function(&checker, child);
+        } else if (kind == JOE_AST_UNSAFE &&
+                   first_child(&checker, child) != JOE_AST_NONE) {
+            check_function(&checker, first_child(&checker, child));
+        }
+    }
+    return diagnostics->count == 0;
+}

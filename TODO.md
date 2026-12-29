@@ -15,7 +15,7 @@ acceptance criteria for the current phase are met.
 - [x] GCC and Clang build validation
 - [x] Phase 1 acceptance review
 
-## Immediate next step: finish Phase 1
+## Completed: Phase 1
 
 ### Parser completeness
 
@@ -65,18 +65,19 @@ Phase 1 is complete only when:
 5. the parser and AST interfaces are documented;
 6. no semantic or backend behavior is presented as implemented.
 
-## Phase 2: basic language
+## Phase 2: basic language — in progress
 
 Begin only after the Phase 1 acceptance gate.
 
-- [ ] Add symbol tables and lexical scopes.
+- [x] Add symbol tables and lexical scopes.
 - [ ] Implement module and import resolution.
 - [ ] Define visibility and duplicate-definition diagnostics.
-- [ ] Define primitive type identities and type representations.
-- [ ] Implement name resolution for expressions and declarations.
-- [ ] Implement type checking for literals, operators, calls, and returns.
-- [ ] Implement local type inference for `let` bindings.
-- [ ] Add `if`, `while`, and `for` type checking.
+- [x] Define initial primitive type identities and type representations.
+- [x] Implement name resolution for local expressions and declarations.
+- [x] Implement initial type checking for literals, operators, calls, and
+  returns.
+- [x] Implement local type inference for `let` bindings.
+- [x] Add initial `if`, `while`, and `for` type checking.
 - [ ] Specify and test integer overflow behavior.
 - [ ] Add typed-AST or typed-HIR output for later compiler stages.
 

@@ -52,6 +52,8 @@ typedef struct {
     JoeAstKind kind;
     JoeTokenKind token_kind;
     JoeSpan span;
+    JoeSpan name_span;
+    JoeSpan type_span;
     JoeAstId first_child;
     JoeAstId next_sibling;
 } JoeAstNode;

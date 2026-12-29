@@ -36,12 +36,16 @@ Implemented:
 - human-readable and JSON diagnostics;
 - unit tests, valid/invalid fixtures, and a golden diagnostic test;
 - GCC, Clang, AddressSanitizer, and UndefinedBehaviorSanitizer validation.
+- initial Phase 2 semantic checking for local scopes, primitive types, names,
+  function calls, operators, conditions, returns, and `let` inference.
 
 Not implemented yet:
 
-- name resolution and type checking;
+- module/import resolution and visibility;
+- complete type checking for composite types, generics, and collections;
 - semantic string interpolation; interpolation text is currently lexed as part
   of a string literal;
+- typed HIR;
 - ownership checking;
 - IR, code generation, and native executable generation.
 
