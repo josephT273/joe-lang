@@ -5,9 +5,8 @@
       <stop offset="1" stop-color="#08b9d1"/>
     </linearGradient>
   </defs>
-  <rect width="256" height="256" rx="56" fill="#091225"/>
-  <path d="M54 58h72v106c0 30-18 48-48 48-20 0-37-8-48-23l24-27c7 9 14 13 23 13 10 0 17-5 17-17V91H54z"
+  <path d="M42 42h92v112c0 40-24 64-62 64-26 0-48-10-62-29l30-34c9 12 18 17 30 17 13 0 22-7 22-22V84H42z"
         fill="url(#joe-gradient)"/>
-  <circle cx="175" cy="193" r="13" fill="#f5fbff"/>
-  <path d="M154 58h50l-20 106h-31z" fill="#f5fbff" opacity=".94"/>
+  <circle cx="202" cy="214" r="16" fill="#f5fbff"/>
+  <path d="M176 42h54l-22 132h-34z" fill="#f5fbff" opacity=".94"/>
 </svg>
