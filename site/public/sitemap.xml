@@ -5,111 +5,107 @@
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path</loc>
+    <loc>/docs/01-foundations/01-installation</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/01-foundations/01-installation</loc>
+    <loc>/docs/01-foundations/02-hello-world</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/01-foundations/02-hello-world</loc>
+    <loc>/docs/01-foundations/03-projects</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/01-foundations/03-projects</loc>
+    <loc>/docs/02-language/01-bindings-and-types</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/02-language/01-bindings-and-types</loc>
+    <loc>/docs/02-language/02-functions</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/02-language/02-functions</loc>
+    <loc>/docs/02-language/03-control-flow</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/02-language/03-control-flow</loc>
+    <loc>/docs/02-language/04-structs-and-modules</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/02-language/04-structs-and-modules</loc>
+    <loc>/docs/03-safety/01-ownership</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/03-safety/01-ownership</loc>
+    <loc>/docs/04-tooling/01-build-test-debug</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/04-tooling/01-build-test-debug</loc>
+    <loc>/docs/05-capstone/01-web-mini-server</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/05-capstone/01-web-mini-server</loc>
+    <loc>/docs/06-standard-library</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library</loc>
+    <loc>/docs/06-standard-library/01-core</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/01-core</loc>
+    <loc>/docs/06-standard-library/02-io</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/02-io</loc>
+    <loc>/docs/06-standard-library/03-strings</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/03-strings</loc>
+    <loc>/docs/06-standard-library/04-collections</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/04-collections</loc>
+    <loc>/docs/06-standard-library/05-filesystem</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/05-filesystem</loc>
+    <loc>/docs/06-standard-library/06-operating-system</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/06-operating-system</loc>
+    <loc>/docs/06-standard-library/07-testing-time-math-logging</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/07-testing-time-math-logging</loc>
+    <loc>/docs/06-standard-library/08-networking-http</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/08-networking-http</loc>
+    <loc>/docs/06-standard-library/09-json</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/09-json</loc>
+    <loc>/docs/06-standard-library/10-crypto</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/10-crypto</loc>
+    <loc>/docs/06-standard-library/11-sync-thread</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/11-sync-thread</loc>
+    <loc>/docs/06-standard-library/12-database-adapters</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/12-database-adapters</loc>
+    <loc>/docs/06-standard-library/13-allocators</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/13-allocators</loc>
+    <loc>/docs/06-standard-library/14-gui</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>/docs/00-learning-path/06-standard-library/14-gui</loc>
-    <lastmod>2026-12-29</lastmod>
-  </url>
-  <url>
-    <loc>/docs/00-learning-path/06-standard-library/15-webassembly</loc>
+    <loc>/docs/06-standard-library/15-webassembly</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
