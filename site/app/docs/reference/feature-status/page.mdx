@@ -1,0 +1,57 @@
+---
+title: Feature Status
+description: Distinguish implemented Joe features from parsed, designed, and future features.
+related:
+  - /docs/reference/compiler-architecture
+  - /docs/05-capstone/01-web-mini-server
+---
+
+# Feature Status
+
+## Working in the current native subset
+
+- C17 compiler build
+- lexer and parser foundation
+- modules and single-file checking
+- `i32` arithmetic and comparisons
+- booleans and conditions
+- `while`, `break`, and `continue`
+- local bindings and inference
+- functions, parameters, calls, and returns
+- immutable-by-default locals
+- conservative local move and borrow checks
+- `print` and `println` string literals
+- backend-neutral basic IR
+- readable C17 generation
+- native build and run
+- project scaffolding
+- LSP and VS Code integration
+
+## Parsed or partially checked
+
+- structs and constructors
+- enums and interfaces
+- generics syntax
+- `for` syntax
+- patterns and `match` syntax
+- unsafe syntax
+
+## Not yet implemented end-to-end
+
+- package-aware multi-file builds
+- dependency resolution and lockfiles
+- complete composite type lowering
+- collections and iteration ABI
+- full lifetime and drop checking
+- standard networking and HTTP library
+- web server in Joe
+- formatter, linter, test runner, and documentation generator
+- complete debug adapter protocol
+
+The status of a feature is determined by native compiler tests, not by whether
+the parser accepts its syntax.
+
+<Agent>
+When answering whether a feature works, check this page and then run a minimal
+program through `build/joe --run`. Parser acceptance alone is insufficient.
+</Agent>

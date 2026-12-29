@@ -1,0 +1,58 @@
+---
+title: Compiler Architecture
+description: Follow source through lexing, parsing, semantic checking, IR, C generation, and native execution.
+related:
+  - /docs/reference/feature-status
+  - /docs/04-tooling/01-build-test-debug
+---
+
+# Compiler Architecture
+
+Joe's current pipeline is:
+
+```text
+source
+  -> lexer
+  -> parser and AST
+  -> semantic checker
+  -> backend-neutral IR
+  -> readable C17
+  -> GCC/Clang
+  -> executable
+```
+
+## Source locations
+
+Tokens, AST nodes, and diagnostics retain source spans. This lets the compiler
+report stable errors such as `JOE3002` with file, line, and column information.
+
+## Semantic checking
+
+The checker currently handles scopes, primitive types, local names, calls,
+returns, conditions, loops, basic declarations, mutability, moves, and
+conservative local borrows.
+
+## IR and backend
+
+The IR currently models integer constants, arithmetic, comparisons, calls,
+locals, returns, branch markers, loop markers, and string-literal print
+operations. The C17 backend is intentionally readable so generated output can
+be inspected while the IR stabilizes.
+
+## Where to change code
+
+| Concern | File |
+| --- | --- |
+| tokens | `compiler/src/lexer.c` |
+| AST storage | `compiler/src/ast.c` |
+| grammar | `compiler/src/parser.c` |
+| semantics | `compiler/src/sema.c` |
+| IR lowering | `compiler/src/ir.c` |
+| C backend | `compiler/src/codegen.c` |
+| CLI | `compiler/src/main.c` |
+
+<Agent>
+Keep frontend, semantic checking, IR, and backend changes separate. Add a
+focused test before expanding the next layer. Run `make test-golden
+test-codegen test-driver` for pipeline changes.
+</Agent>

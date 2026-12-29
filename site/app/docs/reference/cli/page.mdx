@@ -1,0 +1,29 @@
+---
+title: CLI Reference
+description: Complete reference for Joe project, checking, code generation, and native build commands.
+related:
+  - /docs/01-foundations/03-projects
+  - /docs/04-tooling/01-build-test-debug
+---
+
+# CLI Reference
+
+The repository builds equivalent `build/joe` and `build/joec` binaries.
+
+| Command | Meaning |
+| --- | --- |
+| `joe new NAME` | Create a project |
+| `joe init [DIR]` | Initialize a directory |
+| `joe FILE.joe` | Check a source file |
+| `joe --json FILE.joe` | Print JSON diagnostics |
+| `joe --emit-c FILE.joe` | Emit C17 |
+| `joe --build FILE.joe -o APP` | Build an executable |
+| `joe --run FILE.joe` | Build and run |
+
+The current CLI is intentionally single-file. `joe.toml` is scaffold metadata,
+not yet a dependency-resolving package manifest.
+
+<Agent>
+Use commands from the repository root. `--run` may return the native program's
+exit status. For CI, use `--json` when diagnostics must be parsed.
+</Agent>

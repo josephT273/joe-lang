@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-29T17:40:26.381Z",
+  "entry": "docs",
+  "siteTitle": "Joe Language",
+  "pages": [
+    {
+      "url": "/docs",
+      "absoluteUrl": "/docs",
+      "markdownUrl": "/docs.md",
+      "title": "The Joe Book",
+      "description": "Learn the Joe programming language from your first program to building native applications.",
+      "sourcePath": "app/docs/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/01-foundations/01-installation",
+        "/docs/05-capstone/01-web-mini-server"
+      ]
+    },
+    {
+      "url": "/docs/01-foundations/01-installation",
+      "absoluteUrl": "/docs/01-foundations/01-installation",
+      "markdownUrl": "/docs/01-foundations/01-installation.md",
+      "title": "Install Joe",
+      "description": "Build the Joe compiler from source and verify the toolchain.",
+      "sourcePath": "app/docs/01-foundations/01-installation/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/01-foundations/02-hello-world",
+        "/docs/04-tooling/01-build-test-debug"
+      ]
+    },
+    {
+      "url": "/docs/01-foundations/02-hello-world",
+      "absoluteUrl": "/docs/01-foundations/02-hello-world",
+      "markdownUrl": "/docs/01-foundations/02-hello-world.md",
+      "title": "Hello World",
+      "description": "Write, check, build, and run your first Joe program.",
+      "sourcePath": "app/docs/01-foundations/02-hello-world/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/01-foundations/01-installation",
+        "/docs/01-foundations/03-projects"
+      ]
+    },
+    {
+      "url": "/docs/01-foundations/03-projects",
+      "absoluteUrl": "/docs/01-foundations/03-projects",
+      "markdownUrl": "/docs/01-foundations/03-projects.md",
+      "title": "Projects and the CLI",
+      "description": "Create a Joe project and learn the compiler commands.",
+      "sourcePath": "app/docs/01-foundations/03-projects/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/01-foundations/02-hello-world",
+        "/docs/reference/cli"
+      ]
+    },
+    {
+      "url": "/docs/02-language/01-bindings-and-types",
+      "absoluteUrl": "/docs/02-language/01-bindings-and-types",
+      "markdownUrl": "/docs/02-language/01-bindings-and-types.md",
+      "title": "Bindings and Types",
+      "description": "Learn immutable bindings, mutable bindings, inference, and Joe's primitive types.",
+      "sourcePath": "app/docs/02-language/01-bindings-and-types/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/02-language/02-functions",
+        "/docs/03-safety/01-ownership"
+      ]
+    },
+    {
+      "url": "/docs/02-language/02-functions",
+      "absoluteUrl": "/docs/02-language/02-functions",
+      "markdownUrl": "/docs/02-language/02-functions.md",
+      "title": "Functions and Expressions",
+      "description": "Define typed Joe functions, pass arguments, return values, and compose expressions.",
+      "sourcePath": "app/docs/02-language/02-functions/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/02-language/01-bindings-and-types",
+        "/docs/02-language/03-control-flow"
+      ]
+    },
+    {
+      "url": "/docs/02-language/03-control-flow",
+      "absoluteUrl": "/docs/02-language/03-control-flow",
+      "markdownUrl": "/docs/02-language/03-control-flow.md",
+      "title": "Control Flow",
+      "description": "Use if, else, while, break, and continue in Joe programs.",
+      "sourcePath": "app/docs/02-language/03-control-flow/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/02-language/02-functions",
+        "/docs/04-tooling/01-build-test-debug"
+      ]
+    },
+    {
+      "url": "/docs/02-language/04-structs-and-modules",
+      "absoluteUrl": "/docs/02-language/04-structs-and-modules",
+      "markdownUrl": "/docs/02-language/04-structs-and-modules.md",
+      "title": "Structs and Modules",
+      "description": "Understand Joe's planned nominal types and the current single-file module boundary.",
+      "sourcePath": "app/docs/02-language/04-structs-and-modules/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/02-language/01-bindings-and-types",
+        "/docs/reference/feature-status"
+      ]
+    },
+    {
+      "url": "/docs/03-safety/01-ownership",
+      "absoluteUrl": "/docs/03-safety/01-ownership",
+      "markdownUrl": "/docs/03-safety/01-ownership.md",
+      "title": "Ownership and Borrowing",
+      "description": "Learn Joe's safety direction and the conservative ownership checks currently implemented.",
+      "sourcePath": "app/docs/03-safety/01-ownership/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/02-language/01-bindings-and-types",
+        "/docs/reference/feature-status"
+      ]
+    },
+    {
+      "url": "/docs/04-tooling/01-build-test-debug",
+      "absoluteUrl": "/docs/04-tooling/01-build-test-debug",
+      "markdownUrl": "/docs/04-tooling/01-build-test-debug.md",
+      "title": "Build, Test, and Debug",
+      "description": "Use the Joe compiler, generated C, sanitizers, LSP, and VS Code extension.",
+      "sourcePath": "app/docs/04-tooling/01-build-test-debug/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/01-foundations/03-projects",
+        "/docs/05-capstone/01-web-mini-server"
+      ]
+    },
+    {
+      "url": "/docs/05-capstone/01-web-mini-server",
+      "absoluteUrl": "/docs/05-capstone/01-web-mini-server",
+      "markdownUrl": "/docs/05-capstone/01-web-mini-server.md",
+      "title": "Web Mini-Server Capstone",
+      "description": "Plan the final Joe learning project and understand the current networking boundary.",
+      "sourcePath": "app/docs/05-capstone/01-web-mini-server/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/04-tooling/01-build-test-debug",
+        "/docs/reference/feature-status"
+      ]
+    },
+    {
+      "url": "/docs/reference/cli",
+      "absoluteUrl": "/docs/reference/cli",
+      "markdownUrl": "/docs/reference/cli.md",
+      "title": "CLI Reference",
+      "description": "Complete reference for Joe project, checking, code generation, and native build commands.",
+      "sourcePath": "app/docs/reference/cli/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/01-foundations/03-projects",
+        "/docs/04-tooling/01-build-test-debug"
+      ]
+    },
+    {
+      "url": "/docs/reference/compiler-architecture",
+      "absoluteUrl": "/docs/reference/compiler-architecture",
+      "markdownUrl": "/docs/reference/compiler-architecture.md",
+      "title": "Compiler Architecture",
+      "description": "Follow source through lexing, parsing, semantic checking, IR, C generation, and native execution.",
+      "sourcePath": "app/docs/reference/compiler-architecture/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/reference/feature-status",
+        "/docs/04-tooling/01-build-test-debug"
+      ]
+    },
+    {
+      "url": "/docs/reference/feature-status",
+      "absoluteUrl": "/docs/reference/feature-status",
+      "markdownUrl": "/docs/reference/feature-status.md",
+      "title": "Feature Status",
+      "description": "Distinguish implemented Joe features from parsed, designed, and future features.",
+      "sourcePath": "app/docs/reference/feature-status/page.mdx",
+      "lastmod": "2026-12-29",
+      "lastmodSource": "filesystem",
+      "related": [
+        "/docs/reference/compiler-architecture",
+        "/docs/05-capstone/01-web-mini-server"
+      ]
+    }
+  ]
+}
