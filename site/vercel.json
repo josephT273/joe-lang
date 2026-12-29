@@ -1,7 +1,5 @@
 {
   "buildCommand": "pnpm install && pnpm build",
   "installCommand": "pnpm install",
-  "framework": "nextjs",
-  "regions": ["iad1"],
-  "skippedBuildStep": false
+  "framework": "nextjs"
 }
