@@ -41,6 +41,11 @@ export const metadata: Metadata = {
     template: docsConfig.metadata?.titleTemplate ?? "%s",
   },
   description: docsConfig.metadata?.description,
+  icons: {
+    icon: [
+      { url: "/assets/joe-logo.svg", type: "image/svg+xml" },
+    ],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

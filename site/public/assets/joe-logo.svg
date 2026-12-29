@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="joe-gradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#152a5a"/>
+      <stop offset="1" stop-color="#08b9d1"/>
+    </linearGradient>
+  </defs>
+  <path d="M42 42h92v112c0 40-24 64-62 64-26 0-48-10-62-29l30-34c9 12 18 17 30 17 13 0 22-7 22-22V84H42z"
+        fill="url(#joe-gradient)"/>
+  <circle cx="202" cy="214" r="16" fill="#f5fbff"/>
+  <path d="M176 42h54l-22 132h-34z" fill="#f5fbff" opacity=".94"/>
+</svg>
