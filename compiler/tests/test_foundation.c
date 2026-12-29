@@ -209,6 +209,48 @@ static void test_sema_reports_basic_errors(void) {
     joe_tokens_free(&tokens);
 }
 
+static void test_sema_checks_call_and_constant_types(void) {
+    JoeSource input = source(
+        "module typed\n"
+        "const ANSWER: bool = 1\n"
+        "fn add(value: i32) -> i32 { return value }\n"
+        "fn main() -> i32 { return add(true) }\n");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    JoeAst ast;
+    joe_ast_init(&ast);
+    assert(joe_lex(&input, &tokens, &diagnostics));
+    assert(joe_parse(&input, &tokens, &ast, &diagnostics));
+    assert(!joe_check(&input, &ast, &diagnostics));
+    bool found_constant_error = false;
+    bool found_argument_error = false;
+    for (size_t i = 0; i < diagnostics.count; ++i) {
+        found_constant_error |=
+            strcmp(diagnostics.items[i].code, "JOE3014") == 0;
+        found_argument_error |=
+            strcmp(diagnostics.items[i].code, "JOE3017") == 0;
+    }
+    assert(found_constant_error && found_argument_error);
+    joe_ast_free(&ast);
+    joe_tokens_free(&tokens);
+}
+
+static void test_sema_requires_one_module(void) {
+    JoeSource input = source("fn main() {}\n");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    JoeAst ast;
+    joe_ast_init(&ast);
+    assert(joe_lex(&input, &tokens, &diagnostics));
+    assert(joe_parse(&input, &tokens, &ast, &diagnostics));
+    assert(!joe_check(&input, &ast, &diagnostics));
+    assert(strcmp(diagnostics.items[0].code, "JOE3020") == 0);
+    joe_ast_free(&ast);
+    joe_tokens_free(&tokens);
+}
+
 #ifdef JOE_TEST_MAIN
 int main(void) {
     test_lexer_keywords_and_comments();
@@ -222,6 +264,8 @@ int main(void) {
     test_parser_accepts_loops_and_unsafe();
     test_sema_checks_basic_program();
     test_sema_reports_basic_errors();
+    test_sema_checks_call_and_constant_types();
+    test_sema_requires_one_module();
     puts("joe foundation tests: ok");
     return 0;
 }

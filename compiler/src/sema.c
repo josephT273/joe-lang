@@ -206,12 +206,36 @@ static Type check_call(Checker *checker, JoeAstId id) {
         function = lookup(checker, checker->ast->nodes[callee - 1].span);
     }
     unsigned argument_count = 0;
+    JoeAstId parameter = JOE_AST_NONE;
+    if (function != NULL) {
+        parameter = first_child(checker, function->declaration);
+        while (parameter != JOE_AST_NONE &&
+               checker->ast->nodes[parameter - 1].kind != JOE_AST_PARAM) {
+            parameter = next_child(checker, parameter);
+        }
+    }
     for (JoeAstId argument = next_child(checker, callee);
          argument != JOE_AST_NONE; argument = next_child(checker, argument)) {
-        (void)check_expression(checker, argument);
+        Type argument_type = check_expression(checker, argument);
+        if (parameter != JOE_AST_NONE) {
+            Type parameter_type = type_from_span(
+                checker, checker->ast->nodes[parameter - 1].type_span);
+            if (!type_equal(parameter_type, argument_type)) {
+                error_at(checker, checker->ast->nodes[argument - 1].span,
+                         "JOE3017",
+                         "argument type does not match parameter type");
+            }
+            parameter = next_child(checker, parameter);
+            while (parameter != JOE_AST_NONE &&
+                   checker->ast->nodes[parameter - 1].kind != JOE_AST_PARAM) {
+                parameter = next_child(checker, parameter);
+            }
+        }
         ++argument_count;
     }
-    if (function != NULL && function->type.kind == TYPE_FUNCTION) {
+    if (function != NULL && function->type.kind == TYPE_FUNCTION &&
+        (checker->ast->nodes[function->declaration - 1].kind == JOE_AST_FN ||
+         checker->ast->nodes[function->declaration - 1].kind == JOE_AST_UNSAFE)) {
         unsigned parameter_count = 0;
         for (JoeAstId child = first_child(checker, function->declaration);
              child != JOE_AST_NONE; child = next_child(checker, child)) {
@@ -294,6 +318,13 @@ static Type check_expression(Checker *checker, JoeAstId id) {
             }
             return (Type){TYPE_BOOL, 1, false};
         }
+        if (operator == JOE_TOK_EQUAL) {
+            if (!type_equal(left, right)) {
+                error_at(checker, node->span, "JOE3018",
+                         "assigned value has a different type");
+            }
+            return left;
+        }
         if (operator == JOE_TOK_EQUAL_EQUAL || operator == JOE_TOK_BANG_EQUAL ||
             operator == JOE_TOK_LESS || operator == JOE_TOK_LESS_EQUAL ||
             operator == JOE_TOK_GREATER || operator == JOE_TOK_GREATER_EQUAL) {
@@ -319,10 +350,12 @@ static Type check_expression(Checker *checker, JoeAstId id) {
     case JOE_AST_CLOSURE:
         return (Type){TYPE_FUNCTION, 0, false};
     case JOE_AST_BLOCK:
+        enter_scope(checker);
         for (JoeAstId child = first_child(checker, id); child != JOE_AST_NONE;
              child = next_child(checker, child)) {
             check_statement(checker, child);
         }
+        leave_scope(checker);
         return type_unknown();
     case JOE_AST_IF: {
         JoeAstId condition = first_child(checker, id);
@@ -432,7 +465,9 @@ static void check_statement(Checker *checker, JoeAstId id) {
 
 static void check_function(Checker *checker, JoeAstId function) {
     const JoeAstNode *node = &checker->ast->nodes[function - 1];
-    checker->current_return = type_from_span(checker, node->type_span);
+    checker->current_return = span_valid(node->type_span) ?
+        type_from_span(checker, node->type_span) :
+        (Type){TYPE_UNIT, 0, false};
     enter_scope(checker);
     for (JoeAstId child = first_child(checker, function);
          child != JOE_AST_NONE; child = next_child(checker, child)) {
@@ -455,6 +490,20 @@ bool joe_check(const JoeSource *source, const JoeAst *ast,
     checker.diagnostics = diagnostics;
     checker.current_return = type_unknown();
     JoeAstId root = ast->root;
+    size_t module_count = 0;
+    for (JoeAstId child = first_child(&checker, root); child != JOE_AST_NONE;
+         child = next_child(&checker, child)) {
+        if (ast->nodes[child - 1].kind == JOE_AST_MODULE) {
+            ++module_count;
+        }
+    }
+    if (module_count == 0) {
+        error_at(&checker, joe_span(0, 0), "JOE3020",
+                 "source file must declare a module");
+    } else if (module_count > 1) {
+        error_at(&checker, ast->nodes[root - 1].span, "JOE3021",
+                 "source file must declare only one module");
+    }
     for (JoeAstId child = first_child(&checker, root); child != JOE_AST_NONE;
          child = next_child(&checker, child)) {
         JoeAstNode *node = &ast->nodes[child - 1];
@@ -479,6 +528,15 @@ bool joe_check(const JoeSource *source, const JoeAst *ast,
         } else if (kind == JOE_AST_UNSAFE &&
                    first_child(&checker, child) != JOE_AST_NONE) {
             check_function(&checker, first_child(&checker, child));
+        } else if (kind == JOE_AST_CONST) {
+            JoeAstId initializer = first_child(&checker, child);
+            Type actual = check_expression(&checker, initializer);
+            Type declared = type_from_span(&checker,
+                                           ast->nodes[child - 1].type_span);
+            if (!type_equal(declared, actual)) {
+                error_at(&checker, ast->nodes[child - 1].span, "JOE3014",
+                         "initializer type does not match constant type");
+            }
         }
     }
     return diagnostics->count == 0;
