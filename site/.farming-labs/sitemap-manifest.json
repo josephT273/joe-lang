@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T18:06:52.408Z",
+  "generatedAt": "2026-12-29T18:15:19.942Z",
   "entry": "docs",
   "siteTitle": "Joe Language",
   "pages": [
@@ -25,373 +25,373 @@
       "description": "The complete Joe learning sequence from installation to the web-server capstone.",
       "sourcePath": "app/docs/learning-path/page.mdx",
       "lastmod": "2026-12-29",
-      "lastmodSource": "filesystem",
+      "lastmodSource": "git",
       "related": [
-        "/docs/learning-path/01-foundations/01-installation",
-        "/docs/learning-path/05-capstone/01-web-mini-server"
+        "/docs/learning-path/01-installation",
+        "/docs/learning-path/10-web-mini-server"
       ]
     },
     {
-      "url": "/docs/learning-path/01-foundations/01-installation",
-      "absoluteUrl": "/docs/learning-path/01-foundations/01-installation",
-      "markdownUrl": "/docs/learning-path/01-foundations/01-installation.md",
+      "url": "/docs/learning-path/01-installation",
+      "absoluteUrl": "/docs/learning-path/01-installation",
+      "markdownUrl": "/docs/learning-path/01-installation.md",
       "title": "Install Joe",
       "description": "Build the Joe compiler from source and verify the toolchain.",
-      "sourcePath": "app/docs/learning-path/01-foundations/01-installation/page.mdx",
+      "sourcePath": "app/docs/learning-path/01-installation/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/01-foundations/02-hello-world",
-        "/docs/learning-path/04-tooling/01-build-test-debug"
+        "/docs/learning-path/02-hello-world",
+        "/docs/learning-path/09-build-test-debug"
       ]
     },
     {
-      "url": "/docs/learning-path/01-foundations/02-hello-world",
-      "absoluteUrl": "/docs/learning-path/01-foundations/02-hello-world",
-      "markdownUrl": "/docs/learning-path/01-foundations/02-hello-world.md",
+      "url": "/docs/learning-path/02-hello-world",
+      "absoluteUrl": "/docs/learning-path/02-hello-world",
+      "markdownUrl": "/docs/learning-path/02-hello-world.md",
       "title": "Hello World",
       "description": "Write, check, build, and run your first Joe program.",
-      "sourcePath": "app/docs/learning-path/01-foundations/02-hello-world/page.mdx",
+      "sourcePath": "app/docs/learning-path/02-hello-world/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/01-foundations/01-installation",
-        "/docs/learning-path/01-foundations/03-projects"
+        "/docs/learning-path/01-installation",
+        "/docs/learning-path/03-projects"
       ]
     },
     {
-      "url": "/docs/learning-path/01-foundations/03-projects",
-      "absoluteUrl": "/docs/learning-path/01-foundations/03-projects",
-      "markdownUrl": "/docs/learning-path/01-foundations/03-projects.md",
+      "url": "/docs/learning-path/03-projects",
+      "absoluteUrl": "/docs/learning-path/03-projects",
+      "markdownUrl": "/docs/learning-path/03-projects.md",
       "title": "Projects and the CLI",
       "description": "Create a Joe project and learn the compiler commands.",
-      "sourcePath": "app/docs/learning-path/01-foundations/03-projects/page.mdx",
+      "sourcePath": "app/docs/learning-path/03-projects/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/01-foundations/02-hello-world",
+        "/docs/learning-path/02-hello-world",
         "/docs/reference/cli"
       ]
     },
     {
-      "url": "/docs/learning-path/02-language/01-bindings-and-types",
-      "absoluteUrl": "/docs/learning-path/02-language/01-bindings-and-types",
-      "markdownUrl": "/docs/learning-path/02-language/01-bindings-and-types.md",
+      "url": "/docs/learning-path/04-bindings-and-types",
+      "absoluteUrl": "/docs/learning-path/04-bindings-and-types",
+      "markdownUrl": "/docs/learning-path/04-bindings-and-types.md",
       "title": "Bindings and Types",
       "description": "Learn immutable bindings, mutable bindings, inference, and Joe's primitive types.",
-      "sourcePath": "app/docs/learning-path/02-language/01-bindings-and-types/page.mdx",
+      "sourcePath": "app/docs/learning-path/04-bindings-and-types/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/02-language/02-functions",
-        "/docs/learning-path/03-safety/01-ownership"
+        "/docs/learning-path/05-functions",
+        "/docs/learning-path/08-ownership"
       ]
     },
     {
-      "url": "/docs/learning-path/02-language/02-functions",
-      "absoluteUrl": "/docs/learning-path/02-language/02-functions",
-      "markdownUrl": "/docs/learning-path/02-language/02-functions.md",
+      "url": "/docs/learning-path/05-functions",
+      "absoluteUrl": "/docs/learning-path/05-functions",
+      "markdownUrl": "/docs/learning-path/05-functions.md",
       "title": "Functions and Expressions",
       "description": "Define typed Joe functions, pass arguments, return values, and compose expressions.",
-      "sourcePath": "app/docs/learning-path/02-language/02-functions/page.mdx",
+      "sourcePath": "app/docs/learning-path/05-functions/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/02-language/01-bindings-and-types",
-        "/docs/learning-path/02-language/03-control-flow"
+        "/docs/learning-path/04-bindings-and-types",
+        "/docs/learning-path/06-control-flow"
       ]
     },
     {
-      "url": "/docs/learning-path/02-language/03-control-flow",
-      "absoluteUrl": "/docs/learning-path/02-language/03-control-flow",
-      "markdownUrl": "/docs/learning-path/02-language/03-control-flow.md",
+      "url": "/docs/learning-path/06-control-flow",
+      "absoluteUrl": "/docs/learning-path/06-control-flow",
+      "markdownUrl": "/docs/learning-path/06-control-flow.md",
       "title": "Control Flow",
       "description": "Use if, else, while, break, and continue in Joe programs.",
-      "sourcePath": "app/docs/learning-path/02-language/03-control-flow/page.mdx",
+      "sourcePath": "app/docs/learning-path/06-control-flow/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/02-language/02-functions",
-        "/docs/learning-path/04-tooling/01-build-test-debug"
+        "/docs/learning-path/05-functions",
+        "/docs/learning-path/09-build-test-debug"
       ]
     },
     {
-      "url": "/docs/learning-path/02-language/04-structs-and-modules",
-      "absoluteUrl": "/docs/learning-path/02-language/04-structs-and-modules",
-      "markdownUrl": "/docs/learning-path/02-language/04-structs-and-modules.md",
+      "url": "/docs/learning-path/07-structs-and-modules",
+      "absoluteUrl": "/docs/learning-path/07-structs-and-modules",
+      "markdownUrl": "/docs/learning-path/07-structs-and-modules.md",
       "title": "Structs and Modules",
       "description": "Understand Joe's planned nominal types and the current single-file module boundary.",
-      "sourcePath": "app/docs/learning-path/02-language/04-structs-and-modules/page.mdx",
+      "sourcePath": "app/docs/learning-path/07-structs-and-modules/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/02-language/01-bindings-and-types",
+        "/docs/learning-path/04-bindings-and-types",
         "/docs/reference/feature-status"
       ]
     },
     {
-      "url": "/docs/learning-path/03-safety/01-ownership",
-      "absoluteUrl": "/docs/learning-path/03-safety/01-ownership",
-      "markdownUrl": "/docs/learning-path/03-safety/01-ownership.md",
+      "url": "/docs/learning-path/08-ownership",
+      "absoluteUrl": "/docs/learning-path/08-ownership",
+      "markdownUrl": "/docs/learning-path/08-ownership.md",
       "title": "Ownership and Borrowing",
       "description": "Learn Joe's safety direction and the conservative ownership checks currently implemented.",
-      "sourcePath": "app/docs/learning-path/03-safety/01-ownership/page.mdx",
+      "sourcePath": "app/docs/learning-path/08-ownership/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/02-language/01-bindings-and-types",
+        "/docs/learning-path/04-bindings-and-types",
         "/docs/reference/feature-status"
       ]
     },
     {
-      "url": "/docs/learning-path/04-tooling/01-build-test-debug",
-      "absoluteUrl": "/docs/learning-path/04-tooling/01-build-test-debug",
-      "markdownUrl": "/docs/learning-path/04-tooling/01-build-test-debug.md",
+      "url": "/docs/learning-path/09-build-test-debug",
+      "absoluteUrl": "/docs/learning-path/09-build-test-debug",
+      "markdownUrl": "/docs/learning-path/09-build-test-debug.md",
       "title": "Build, Test, and Debug",
       "description": "Use the Joe compiler, generated C, sanitizers, LSP, and VS Code extension.",
-      "sourcePath": "app/docs/learning-path/04-tooling/01-build-test-debug/page.mdx",
+      "sourcePath": "app/docs/learning-path/09-build-test-debug/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/01-foundations/03-projects",
-        "/docs/learning-path/05-capstone/01-web-mini-server"
+        "/docs/learning-path/03-projects",
+        "/docs/learning-path/10-web-mini-server"
       ]
     },
     {
-      "url": "/docs/learning-path/05-capstone/01-web-mini-server",
-      "absoluteUrl": "/docs/learning-path/05-capstone/01-web-mini-server",
-      "markdownUrl": "/docs/learning-path/05-capstone/01-web-mini-server.md",
+      "url": "/docs/learning-path/10-web-mini-server",
+      "absoluteUrl": "/docs/learning-path/10-web-mini-server",
+      "markdownUrl": "/docs/learning-path/10-web-mini-server.md",
       "title": "Web Mini-Server Capstone",
       "description": "Plan the final Joe learning project and understand the current networking boundary.",
-      "sourcePath": "app/docs/learning-path/05-capstone/01-web-mini-server/page.mdx",
+      "sourcePath": "app/docs/learning-path/10-web-mini-server/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/04-tooling/01-build-test-debug",
+        "/docs/learning-path/09-build-test-debug",
         "/docs/reference/feature-status"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library",
-      "absoluteUrl": "/docs/learning-path/06-standard-library",
-      "markdownUrl": "/docs/learning-path/06-standard-library.md",
+      "url": "/docs/learning-path/11-standard-library",
+      "absoluteUrl": "/docs/learning-path/11-standard-library",
+      "markdownUrl": "/docs/learning-path/11-standard-library.md",
       "title": "Standard Library",
       "description": "Learn the Joe standard library surface, its implementation status, and the order it will be taught.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/page.mdx",
+      "sourcePath": "app/docs/learning-path/11-standard-library/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/02-language/01-bindings-and-types",
+        "/docs/learning-path/04-bindings-and-types",
         "/docs/reference/feature-status"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/01-core",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/01-core",
-      "markdownUrl": "/docs/learning-path/06-standard-library/01-core.md",
+      "url": "/docs/learning-path/12-core",
+      "absoluteUrl": "/docs/learning-path/12-core",
+      "markdownUrl": "/docs/learning-path/12-core.md",
       "title": "std.core",
       "description": "Core Joe library types including Option, Result, formatting, and iteration foundations.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/01-core/page.mdx",
+      "sourcePath": "app/docs/learning-path/12-core/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/06-standard-library",
-        "/docs/learning-path/03-safety/01-ownership"
+        "/docs/learning-path/11-standard-library",
+        "/docs/learning-path/08-ownership"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/02-io",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/02-io",
-      "markdownUrl": "/docs/learning-path/06-standard-library/02-io.md",
+      "url": "/docs/learning-path/13-io",
+      "absoluteUrl": "/docs/learning-path/13-io",
+      "markdownUrl": "/docs/learning-path/13-io.md",
       "title": "std.io",
       "description": "Joe input and output APIs, including the currently available print builtins.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/02-io/page.mdx",
+      "sourcePath": "app/docs/learning-path/13-io/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/02-language/02-functions",
-        "/docs/learning-path/06-standard-library"
+        "/docs/learning-path/05-functions",
+        "/docs/learning-path/11-standard-library"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/03-strings",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/03-strings",
-      "markdownUrl": "/docs/learning-path/06-standard-library/03-strings.md",
+      "url": "/docs/learning-path/14-strings",
+      "absoluteUrl": "/docs/learning-path/14-strings",
+      "markdownUrl": "/docs/learning-path/14-strings.md",
       "title": "std.strings",
       "description": "Joe UTF-8 strings, string views, and text operations.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/03-strings/page.mdx",
+      "sourcePath": "app/docs/learning-path/14-strings/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/02-language/01-bindings-and-types",
-        "/docs/learning-path/06-standard-library"
+        "/docs/learning-path/04-bindings-and-types",
+        "/docs/learning-path/11-standard-library"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/04-collections",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/04-collections",
-      "markdownUrl": "/docs/learning-path/06-standard-library/04-collections.md",
+      "url": "/docs/learning-path/15-collections",
+      "absoluteUrl": "/docs/learning-path/15-collections",
+      "markdownUrl": "/docs/learning-path/15-collections.md",
       "title": "std.collections",
       "description": "Joe vectors, maps, sets, queues, allocation rules, and iteration.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/04-collections/page.mdx",
+      "sourcePath": "app/docs/learning-path/15-collections/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/03-safety/01-ownership",
-        "/docs/learning-path/06-standard-library"
+        "/docs/learning-path/08-ownership",
+        "/docs/learning-path/11-standard-library"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/05-filesystem",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/05-filesystem",
-      "markdownUrl": "/docs/learning-path/06-standard-library/05-filesystem.md",
+      "url": "/docs/learning-path/16-filesystem",
+      "absoluteUrl": "/docs/learning-path/16-filesystem",
+      "markdownUrl": "/docs/learning-path/16-filesystem.md",
       "title": "std.fs and std.path",
       "description": "Planned filesystem, path, and process APIs for Joe applications.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/05-filesystem/page.mdx",
+      "sourcePath": "app/docs/learning-path/16-filesystem/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/06-standard-library/01-core",
-        "/docs/learning-path/05-capstone/01-web-mini-server"
+        "/docs/learning-path/12-core",
+        "/docs/learning-path/10-web-mini-server"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/06-operating-system",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/06-operating-system",
-      "markdownUrl": "/docs/learning-path/06-standard-library/06-operating-system.md",
+      "url": "/docs/learning-path/17-operating-system",
+      "absoluteUrl": "/docs/learning-path/17-operating-system",
+      "markdownUrl": "/docs/learning-path/17-operating-system.md",
       "title": "std.os",
       "description": "Planned portable operating-system and process APIs for Joe.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/06-operating-system/page.mdx",
+      "sourcePath": "app/docs/learning-path/17-operating-system/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/06-standard-library/05-filesystem",
+        "/docs/learning-path/16-filesystem",
         "/docs/reference/feature-status"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/07-testing-time-math-logging",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/07-testing-time-math-logging",
-      "markdownUrl": "/docs/learning-path/06-standard-library/07-testing-time-math-logging.md",
+      "url": "/docs/learning-path/18-testing-time-math-logging",
+      "absoluteUrl": "/docs/learning-path/18-testing-time-math-logging",
+      "markdownUrl": "/docs/learning-path/18-testing-time-math-logging.md",
       "title": "std.testing, std.time, std.math, and std.logging",
       "description": "Planned testing, time, math, and logging modules for Joe projects.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/07-testing-time-math-logging/page.mdx",
+      "sourcePath": "app/docs/learning-path/18-testing-time-math-logging/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/04-tooling/01-build-test-debug",
-        "/docs/learning-path/06-standard-library"
+        "/docs/learning-path/09-build-test-debug",
+        "/docs/learning-path/11-standard-library"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/08-networking-http",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/08-networking-http",
-      "markdownUrl": "/docs/learning-path/06-standard-library/08-networking-http.md",
+      "url": "/docs/learning-path/19-networking-http",
+      "absoluteUrl": "/docs/learning-path/19-networking-http",
+      "markdownUrl": "/docs/learning-path/19-networking-http.md",
       "title": "std.net and std.http",
       "description": "The planned networking and HTTP library that enables the final web-server capstone.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/08-networking-http/page.mdx",
+      "sourcePath": "app/docs/learning-path/19-networking-http/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/05-capstone/01-web-mini-server",
+        "/docs/learning-path/10-web-mini-server",
         "/docs/reference/feature-status"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/09-json",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/09-json",
-      "markdownUrl": "/docs/learning-path/06-standard-library/09-json.md",
+      "url": "/docs/learning-path/20-json",
+      "absoluteUrl": "/docs/learning-path/20-json",
+      "markdownUrl": "/docs/learning-path/20-json.md",
       "title": "std.json",
       "description": "Planned JSON parsing and serialization APIs for Joe.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/09-json/page.mdx",
+      "sourcePath": "app/docs/learning-path/20-json/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/06-standard-library/01-core",
-        "/docs/learning-path/06-standard-library/08-networking-http"
+        "/docs/learning-path/12-core",
+        "/docs/learning-path/19-networking-http"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/10-crypto",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/10-crypto",
-      "markdownUrl": "/docs/learning-path/06-standard-library/10-crypto.md",
+      "url": "/docs/learning-path/21-crypto",
+      "absoluteUrl": "/docs/learning-path/21-crypto",
+      "markdownUrl": "/docs/learning-path/21-crypto.md",
       "title": "std.crypto",
       "description": "Planned cryptographic primitives and secure randomness for Joe.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/10-crypto/page.mdx",
+      "sourcePath": "app/docs/learning-path/21-crypto/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/06-standard-library",
+        "/docs/learning-path/11-standard-library",
         "/docs/reference/feature-status"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/11-sync-thread",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/11-sync-thread",
-      "markdownUrl": "/docs/learning-path/06-standard-library/11-sync-thread.md",
+      "url": "/docs/learning-path/22-sync-thread",
+      "absoluteUrl": "/docs/learning-path/22-sync-thread",
+      "markdownUrl": "/docs/learning-path/22-sync-thread.md",
       "title": "std.sync and std.thread",
       "description": "Planned synchronization and threading APIs for Joe.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/11-sync-thread/page.mdx",
+      "sourcePath": "app/docs/learning-path/22-sync-thread/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/03-safety/01-ownership",
-        "/docs/learning-path/06-standard-library"
+        "/docs/learning-path/08-ownership",
+        "/docs/learning-path/11-standard-library"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/12-database-adapters",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/12-database-adapters",
-      "markdownUrl": "/docs/learning-path/06-standard-library/12-database-adapters.md",
+      "url": "/docs/learning-path/23-database-adapters",
+      "absoluteUrl": "/docs/learning-path/23-database-adapters",
+      "markdownUrl": "/docs/learning-path/23-database-adapters.md",
       "title": "Database adapters",
       "description": "Planned database adapter layer for Joe applications.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/12-database-adapters/page.mdx",
+      "sourcePath": "app/docs/learning-path/23-database-adapters/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/06-standard-library/01-core",
-        "/docs/learning-path/06-standard-library"
+        "/docs/learning-path/12-core",
+        "/docs/learning-path/11-standard-library"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/13-allocators",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/13-allocators",
-      "markdownUrl": "/docs/learning-path/06-standard-library/13-allocators.md",
+      "url": "/docs/learning-path/24-allocators",
+      "absoluteUrl": "/docs/learning-path/24-allocators",
+      "markdownUrl": "/docs/learning-path/24-allocators.md",
       "title": "Custom allocators",
       "description": "Planned custom allocation interfaces for advanced Joe programs.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/13-allocators/page.mdx",
+      "sourcePath": "app/docs/learning-path/24-allocators/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/03-safety/01-ownership",
-        "/docs/learning-path/06-standard-library"
+        "/docs/learning-path/08-ownership",
+        "/docs/learning-path/11-standard-library"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/14-gui",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/14-gui",
-      "markdownUrl": "/docs/learning-path/06-standard-library/14-gui.md",
+      "url": "/docs/learning-path/25-gui",
+      "absoluteUrl": "/docs/learning-path/25-gui",
+      "markdownUrl": "/docs/learning-path/25-gui.md",
       "title": "GUI bindings",
       "description": "Planned GUI bindings for Joe applications.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/14-gui/page.mdx",
+      "sourcePath": "app/docs/learning-path/25-gui/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/06-standard-library",
+        "/docs/learning-path/11-standard-library",
         "/docs/reference/feature-status"
       ]
     },
     {
-      "url": "/docs/learning-path/06-standard-library/15-webassembly",
-      "absoluteUrl": "/docs/learning-path/06-standard-library/15-webassembly",
-      "markdownUrl": "/docs/learning-path/06-standard-library/15-webassembly.md",
+      "url": "/docs/learning-path/26-webassembly",
+      "absoluteUrl": "/docs/learning-path/26-webassembly",
+      "markdownUrl": "/docs/learning-path/26-webassembly.md",
       "title": "WebAssembly support",
       "description": "Planned WebAssembly target and bindings for Joe.",
-      "sourcePath": "app/docs/learning-path/06-standard-library/15-webassembly/page.mdx",
+      "sourcePath": "app/docs/learning-path/26-webassembly/page.mdx",
       "lastmod": "2026-12-29",
       "lastmodSource": "filesystem",
       "related": [
-        "/docs/learning-path/06-standard-library",
+        "/docs/learning-path/11-standard-library",
         "/docs/reference/compiler-architecture"
       ]
     },
@@ -405,8 +405,8 @@
       "lastmod": "2026-12-29",
       "lastmodSource": "git",
       "related": [
-        "/docs/learning-path/01-foundations/03-projects",
-        "/docs/learning-path/04-tooling/01-build-test-debug"
+        "/docs/learning-path/03-projects",
+        "/docs/learning-path/09-build-test-debug"
       ]
     },
     {
@@ -420,7 +420,7 @@
       "lastmodSource": "git",
       "related": [
         "/docs/reference/feature-status",
-        "/docs/learning-path/04-tooling/01-build-test-debug"
+        "/docs/learning-path/09-build-test-debug"
       ]
     },
     {
@@ -434,7 +434,7 @@
       "lastmodSource": "git",
       "related": [
         "/docs/reference/compiler-architecture",
-        "/docs/learning-path/05-capstone/01-web-mini-server"
+        "/docs/learning-path/10-web-mini-server"
       ]
     }
   ]

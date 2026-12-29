@@ -1,0 +1,40 @@
+---
+title: Standard Library
+description: Learn the Joe standard library surface, its implementation status, and the order it will be taught.
+related:
+  - /docs/learning-path/04-bindings-and-types
+  - /docs/reference/feature-status
+---
+
+# Standard Library
+
+The standard library is taught after language fundamentals because library APIs
+depend on Joe's type, ownership, error, and runtime rules.
+
+## Library sequence
+
+- [Core](./01-core)
+- [I/O](./02-io)
+- [Strings](./03-strings)
+- [Collections](./04-collections)
+- [Filesystem and paths](./05-filesystem)
+- [Operating system](./06-operating-system)
+- [Testing, time, math, and logging](./07-testing-time-math-logging)
+- [Networking and HTTP](./08-networking-http)
+- [JSON](./09-json)
+- [Cryptography](./10-crypto)
+- [Concurrency and threads](./11-sync-thread)
+- [Database adapters](./12-database-adapters)
+- [Custom allocators](./13-allocators)
+- [GUI bindings](./14-gui)
+- [WebAssembly](./15-webassembly)
+
+The sidebar lists every module in this sequence. Most modules are design
+documentation today; the current compiler only provides the `print` and
+`println` string-literal builtins.
+
+<Agent>
+Use this page as the standard-library index. Never imply that a module is
+implemented solely because its design page exists. Check each module's status
+and the feature-status reference before writing code against it.
+</Agent>
