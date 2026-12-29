@@ -2,6 +2,7 @@ import { defineDocs, type DocsSearchConfig } from "@farming-labs/docs";
 import { fumadocsRenderer } from "@farming-labs/next/fumadocs-renderer";
 import { MyNote } from "./app/components/my-note";
 import { ChangelogActions } from "./app/components/changelog-actions";
+import { LearningSidebar } from "./app/components/learning-sidebar";
 import {
   BookOpen,
   Rocket,
@@ -173,21 +174,9 @@ export default defineDocs({
 
   sidebar: {
     enabled: true,
-    flat: true,
+    component: (props) => <LearningSidebar {...props} />,
+    flat: false,
     collapsible: false,
-    banner: (
-      <a
-        href="/docs/learning-path"
-        style={{
-          display: "block",
-          fontWeight: 700,
-          padding: "0.5rem 0.75rem",
-          textDecoration: "none",
-        }}
-      >
-        Learning Path
-      </a>
-    ),
   },
   breadcrumb: { enabled: true },
 
