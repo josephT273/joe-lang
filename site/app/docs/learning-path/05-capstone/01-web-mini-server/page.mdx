@@ -1,0 +1,77 @@
+---
+title: Web Mini-Server Capstone
+description: Plan the final Joe learning project and understand the current networking boundary.
+related:
+  - /docs/learning-path/04-tooling/01-build-test-debug
+  - /docs/reference/feature-status
+---
+
+# Web Mini-Server Capstone
+
+The final learning project is a small HTTP server. It should teach:
+
+1. project structure;
+2. command-line configuration;
+3. sockets and resource ownership;
+4. request parsing;
+5. response construction;
+6. error handling;
+7. testing with a real client;
+8. safe shutdown.
+
+## Current status
+
+Joe does not yet provide sockets, byte buffers, HTTP parsing, or a networking
+standard library. The following design is intentionally a target API, not
+working Joe:
+
+```text
+module web_server
+
+import std.net
+import std.http
+
+fn main() -> i32 {
+    let listener = net.listen("127.0.0.1:8080")
+    while true {
+        let connection = listener.accept()
+        let request = http.read_request(connection)
+        http.write_response(connection, 200, "text/plain", "Hello from Joe")
+    }
+    return 0
+}
+```
+
+## Capstone acceptance plan
+
+When the runtime exists, the completed project should:
+
+- bind only to an explicitly selected address;
+- parse a bounded request line;
+- return `200` for `/`;
+- return `200` and `ok` for `/health`;
+- return `404` for unknown paths;
+- close each connection deterministically;
+- reject malformed requests without crashing;
+- pass an automated socket test;
+- pass sanitizers and the Joe compiler test suite.
+
+## Build the reference today
+
+The repository's current C17 reference implementation is not Joe code, but it
+lets you practice the HTTP behavior now:
+
+```sh
+make web-server
+build/joe-web-server 8080
+```
+
+Read `examples/web_server.c` alongside this chapter. Do not treat it as proof
+that Joe networking is implemented.
+
+<Agent>
+Do not change the capstone design sketch into a passing Joe example until
+`std.net`, `std.http`, resource ownership, and the runtime ABI exist. The
+correct current verification is `make test-web-server` for the C reference,
+plus a feature-status check before claiming Joe support.
+</Agent>

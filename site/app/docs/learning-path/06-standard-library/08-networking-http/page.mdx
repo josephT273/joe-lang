@@ -1,0 +1,29 @@
+---
+title: std.net and std.http
+description: The planned networking and HTTP library that enables the final web-server capstone.
+related:
+  - /docs/learning-path/05-capstone/01-web-mini-server
+  - /docs/reference/feature-status
+---
+
+# `std.net` and `std.http`
+
+**Status: planned.**
+
+These modules are the final capstone dependency. They will need:
+
+- TCP listener and connection ownership;
+- bounded byte buffers;
+- request-line and header parsing;
+- response construction;
+- deterministic close behavior;
+- explicit error handling;
+- a stable runtime ABI.
+
+Until these APIs exist, the web-server chapter is a design and testing plan,
+not a compilable Joe networking tutorial.
+
+<Agent>
+Do not add stub networking functions. Implement only after ownership,
+allocation, error, and ABI decisions are recorded and covered by tests.
+</Agent>
