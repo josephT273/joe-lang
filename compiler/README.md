@@ -40,6 +40,7 @@ Implemented:
   function calls, operators, conditions, returns, and `let` inference.
 - initial backend-independent IR and `joec --emit-c` C17 generation for integer
   arithmetic, locals, parameters, returns, and direct function calls.
+- controlled native driver commands: `joec --build` and `joec --run`;
 
 Not implemented yet:
 
@@ -50,8 +51,8 @@ Not implemented yet:
 - semantic string interpolation; interpolation text is currently lexed as part
   of a string literal;
 - typed HIR;
-- `joec build` and `joec run`; the current native path exposes generated C
-  through `--emit-c`;
+- package-aware `joec build` and `joec run`; the current commands operate on
+  one source file;
 - ownership checking;
 - IR, code generation, and native executable generation.
 

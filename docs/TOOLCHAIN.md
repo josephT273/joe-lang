@@ -16,7 +16,9 @@ editor and CI integration; human-readable output is the default.
 
 The current Phase 3 bootstrap additionally provides
 `joec --emit-c <source.joe>`, which writes C17 for the supported basic-language
-subset. It is not yet a replacement for `joec build` or `joec run`.
+subset. `joec --build` and `joec --run` now invoke a configured compiler
+executable (`JOE_CC`, then `CC`, then `cc`) without a shell, but remain
+single-file commands until the package model exists.
 
 ## Build model
 

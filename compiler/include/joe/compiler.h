@@ -4,6 +4,7 @@
 #include "joe/ast.h"
 #include "joe/diagnostic.h"
 #include "joe/codegen.h"
+#include "joe/driver.h"
 #include "joe/ir.h"
 #include "joe/parser.h"
 #include "joe/source.h"

@@ -90,8 +90,8 @@ Begin only after the Phase 1 acceptance gate.
 - [x] Lower checked basic-language arithmetic, locals, calls, and returns into
   IR.
 - [x] Emit deterministic, readable C17 for the supported IR subset.
-- [ ] Invoke GCC or Clang through a controlled compiler-driver API.
-- [ ] Implement `joec check`, `joec build`, and `joec run`.
+- [x] Invoke GCC or Clang through a controlled compiler-driver API.
+- [x] Implement basic single-file `joec build` and `joec run`.
 - [ ] Add end-to-end executable tests.
 - [ ] Capture target, compiler version, command line, stderr, and exit status.
 
