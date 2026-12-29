@@ -118,6 +118,7 @@ Begin only after the Phase 1 acceptance gate.
 - [ ] Monomorphization and code-size controls.
 - [ ] Formatter, linter, test runner, and documentation generator.
 - [ ] Core standard library and package management.
+- [x] Add initial `joec new` and `joec init` project scaffolding.
 - [ ] C interoperability, networking, GUI, WebAssembly, and additional
   backends.
 

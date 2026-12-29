@@ -48,6 +48,7 @@ Implemented:
   returns, and direct function calls.
 - IR validation for `break` and `continue` loop context;
 - controlled native driver commands: `joec --build` and `joec --run`;
+- Cargo-style project scaffolding with `joec new <name>` and `joec init`;
 
 Not implemented yet:
 
@@ -58,8 +59,8 @@ Not implemented yet:
 - semantic string interpolation; interpolation text is currently lexed as part
   of a string literal;
 - typed HIR;
-- package-aware `joec build` and `joec run`; the current commands operate on
-  one source file;
+- package-aware `joec build` and `joec run`; project scaffolding exists, but
+  the current compiler commands still operate on one source file;
 - `for` iteration and collection ABI lowering;
 - ownership checking;
 - IR, code generation, and native executable generation.

@@ -20,6 +20,19 @@ subset. `joec --build` and `joec --run` now invoke a configured compiler
 executable (`JOE_CC`, then `CC`, then `cc`) without a shell, but remain
 single-file commands until the package model exists.
 
+Project scaffolding is available now:
+
+```sh
+joec new hello
+cd hello
+joec --run src/main.joe
+```
+
+This creates `joe.toml`, `src/main.joe`, `README.md`, and `.gitignore`.
+`joec init` creates the same files in an existing directory without
+overwriting files. Package-aware build, dependency resolution, and lockfiles
+remain future work.
+
 ## Build model
 
 A project has a manifest, a source root, dependency declarations, and a lock
