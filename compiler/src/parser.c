@@ -431,11 +431,13 @@ static JoeAstId parse_expression(Parser *parser, int minimum_precedence) {
     return left;
 }
 
-static void parse_path(Parser *parser) {
+static JoeSpan parse_path(Parser *parser) {
+    JoeSpan start = peek(parser)->span;
     expect(parser, JOE_TOK_IDENTIFIER, "expected identifier in path");
     while (match(parser, JOE_TOK_DOT)) {
         expect(parser, JOE_TOK_IDENTIFIER, "expected identifier after '.'");
     }
+    return join(start, previous(parser)->span);
 }
 
 static JoeAstId parse_block(Parser *parser) {
@@ -680,19 +682,21 @@ bool joe_parse(const JoeSource *source, const JoeTokenArray *tokens,
         JoeAstId declaration = JOE_AST_NONE;
         if (match(&parser, JOE_TOK_MODULE)) {
             const JoeToken *start = previous(&parser);
-            parse_path(&parser);
+            JoeSpan path = parse_path(&parser);
             (void)match(&parser, JOE_TOK_SEMICOLON);
             declaration = node(&parser, JOE_AST_MODULE,
                                join(start->span, previous(&parser)->span));
+            parser.ast->nodes[declaration - 1].name_span = path;
         } else if (match(&parser, JOE_TOK_IMPORT)) {
             const JoeToken *start = previous(&parser);
-            parse_path(&parser);
+            JoeSpan path = parse_path(&parser);
             if (match(&parser, JOE_TOK_AS)) {
                 expect(&parser, JOE_TOK_IDENTIFIER, "expected import alias");
             }
             (void)match(&parser, JOE_TOK_SEMICOLON);
             declaration = node(&parser, JOE_AST_IMPORT,
                                join(start->span, previous(&parser)->span));
+            parser.ast->nodes[declaration - 1].name_span = path;
         } else if (match(&parser, JOE_TOK_STRUCT)) {
             declaration = parse_struct(&parser);
         } else if (match(&parser, JOE_TOK_ENUM)) {

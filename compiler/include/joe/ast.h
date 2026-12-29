@@ -48,9 +48,23 @@ typedef enum {
 typedef unsigned JoeAstId;
 #define JOE_AST_NONE ((JoeAstId)0)
 
+typedef enum {
+    JOE_TYPE_UNKNOWN,
+    JOE_TYPE_ERROR,
+    JOE_TYPE_UNIT,
+    JOE_TYPE_BOOL,
+    JOE_TYPE_CHAR,
+    JOE_TYPE_INT,
+    JOE_TYPE_FLOAT,
+    JOE_TYPE_STRING,
+    JOE_TYPE_FUNCTION,
+    JOE_TYPE_NAMED
+} JoeTypeKind;
+
 typedef struct {
     JoeAstKind kind;
     JoeTokenKind token_kind;
+    JoeTypeKind inferred_type;
     JoeSpan span;
     JoeSpan name_span;
     JoeSpan type_span;

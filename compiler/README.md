@@ -43,6 +43,8 @@ Not implemented yet:
 
 - module/import resolution and visibility;
 - complete type checking for composite types, generics, and collections;
+- project-wide import resolution; the current single-file driver accepts
+  standard-library imports beginning with `std.`;
 - semantic string interpolation; interpolation text is currently lexed as part
   of a string literal;
 - typed HIR;

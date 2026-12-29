@@ -1,5 +1,7 @@
 #include "joe/sema.h"
 
+#include <errno.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef enum {
@@ -61,6 +63,14 @@ static bool source_text_is(const Checker *checker, JoeSpan span,
                            const char *text) {
     size_t length = strlen(text);
     return span.end >= span.start && span.end - span.start == length &&
+        span.end <= checker->source->length &&
+        memcmp(checker->source->text + span.start, text, length) == 0;
+}
+
+static bool source_text_starts_with(const Checker *checker, JoeSpan span,
+                                    const char *text) {
+    size_t length = strlen(text);
+    return span.end >= span.start && span.end - span.start >= length &&
         span.end <= checker->source->length &&
         memcmp(checker->source->text + span.start, text, length) == 0;
 }
@@ -127,6 +137,37 @@ static bool type_equal(const Checker *checker, Type left, Type right) {
 
 static bool is_numeric(Type type) {
     return type.kind == TYPE_INT || type.kind == TYPE_FLOAT;
+}
+
+static Type record_type(Checker *checker, JoeAstId id, Type type) {
+    checker->ast->nodes[id - 1].inferred_type = (JoeTypeKind)type.kind;
+    return type;
+}
+
+static void check_integer_literal(Checker *checker, JoeAstId id) {
+    const JoeAstNode *node = &checker->ast->nodes[id - 1];
+    size_t length = node->span.end - node->span.start;
+    if (length >= 128) {
+        error_at(checker, node->span, "JOE3026",
+                 "integer literal is too large for the default integer type");
+        return;
+    }
+    char buffer[128];
+    size_t written = 0;
+    for (size_t i = node->span.start; i < node->span.end; ++i) {
+        if (checker->source->text[i] != '_') {
+            buffer[written++] = checker->source->text[i];
+        }
+    }
+    buffer[written] = '\0';
+    int base = 0;
+    char *end = NULL;
+    errno = 0;
+    unsigned long long value = strtoull(buffer, &end, base);
+    if (errno == ERANGE || end == buffer || value > 2147483647ULL) {
+        error_at(checker, node->span, "JOE3026",
+                 "integer literal is outside the default i32 range");
+    }
 }
 
 static bool name_equal(const Checker *checker, JoeSpan left, JoeSpan right) {
@@ -286,7 +327,7 @@ static Type check_call(Checker *checker, JoeAstId id) {
 
 static Type check_expression(Checker *checker, JoeAstId id) {
     if (id == JOE_AST_NONE) {
-        return type_unknown();
+        return record_type(checker, id, type_unknown());
     }
     const JoeAstNode *node = &checker->ast->nodes[id - 1];
     switch (node->kind) {
@@ -296,15 +337,18 @@ static Type check_expression(Checker *checker, JoeAstId id) {
             error_at(checker, node->span, "JOE3002", "unresolved name");
             return type_error();
         }
-        return symbol->type;
+        return record_type(checker, id, symbol->type);
     }
     case JOE_AST_LITERAL:
-        return literal_type(node->token_kind);
+        if (node->token_kind == JOE_TOK_INTEGER) {
+            check_integer_literal(checker, id);
+        }
+        return record_type(checker, id, literal_type(node->token_kind));
     case JOE_AST_CALL:
-        return check_call(checker, id);
+        return record_type(checker, id, check_call(checker, id));
     case JOE_AST_FIELD_ACCESS:
         (void)check_expression(checker, first_child(checker, id));
-        return type_unknown();
+        return record_type(checker, id, type_unknown());
     case JOE_AST_INDEX: {
         JoeAstId base = first_child(checker, id);
         JoeAstId index = next_child(checker, base);
@@ -314,7 +358,7 @@ static Type check_expression(Checker *checker, JoeAstId id) {
             error_at(checker, checker->ast->nodes[index - 1].span, "JOE3006",
                      "index expression must be an integer");
         }
-        return base_type;
+        return record_type(checker, id, base_type);
     }
     case JOE_AST_UNARY: {
         Type operand = check_expression(checker, first_child(checker, id));
@@ -328,8 +372,8 @@ static Type check_expression(Checker *checker, JoeAstId id) {
             error_at(checker, node->span, "JOE3008",
                      "unary numeric operator requires a numeric value");
         }
-        return node->token_kind == JOE_TOK_BANG ?
-            (Type){TYPE_BOOL, 1, false, joe_span(0, 0)} : operand;
+        return record_type(checker, id, node->token_kind == JOE_TOK_BANG ?
+            (Type){TYPE_BOOL, 1, false, joe_span(0, 0)} : operand);
     }
     case JOE_AST_BINARY: {
         JoeAstId left_id = first_child(checker, id);
@@ -342,7 +386,8 @@ static Type check_expression(Checker *checker, JoeAstId id) {
                 error_at(checker, node->span, "JOE3009",
                          "logical operators require bool operands");
             }
-            return (Type){TYPE_BOOL, 1, false, joe_span(0, 0)};
+            return record_type(checker, id,
+                               (Type){TYPE_BOOL, 1, false, joe_span(0, 0)});
         }
         if (operator == JOE_TOK_EQUAL) {
             if (!type_equal(checker, left, right)) {
@@ -358,14 +403,15 @@ static Type check_expression(Checker *checker, JoeAstId id) {
                 error_at(checker, node->span, "JOE3010",
                          "comparison operands have different types");
             }
-            return (Type){TYPE_BOOL, 1, false, joe_span(0, 0)};
+            return record_type(checker, id,
+                               (Type){TYPE_BOOL, 1, false, joe_span(0, 0)});
         }
         if (!type_equal(checker, left, right) ||
             (!is_numeric(left) && left.kind != TYPE_UNKNOWN)) {
             error_at(checker, node->span, "JOE3011",
                      "arithmetic operands must have the same numeric type");
         }
-        return left;
+        return record_type(checker, id, left);
     }
     case JOE_AST_CONSTRUCTOR: {
         JoeAstId type_name = first_child(checker, id);
@@ -376,7 +422,7 @@ static Type check_expression(Checker *checker, JoeAstId id) {
                 JOE_AST_STRUCT) {
             error_at(checker, node->span, "JOE3023",
                      "constructor target is not a known struct");
-            return type_error();
+            return record_type(checker, id, type_error());
         }
         JoeAstId field = next_child(checker, type_name);
         while (field != JOE_AST_NONE) {
@@ -407,10 +453,11 @@ static Type check_expression(Checker *checker, JoeAstId id) {
             }
             field = next_child(checker, field);
         }
-        return type_symbol->type;
+        return record_type(checker, id, type_symbol->type);
     }
     case JOE_AST_CLOSURE:
-        return (Type){TYPE_FUNCTION, 0, false, joe_span(0, 0)};
+        return record_type(checker, id,
+                           (Type){TYPE_FUNCTION, 0, false, joe_span(0, 0)});
     case JOE_AST_BLOCK:
         enter_scope(checker);
         for (JoeAstId child = first_child(checker, id); child != JOE_AST_NONE;
@@ -418,7 +465,7 @@ static Type check_expression(Checker *checker, JoeAstId id) {
             check_statement(checker, child);
         }
         leave_scope(checker);
-        return type_unknown();
+        return record_type(checker, id, type_unknown());
     case JOE_AST_IF: {
         JoeAstId condition = first_child(checker, id);
         Type condition_type = check_expression(checker, condition);
@@ -431,7 +478,7 @@ static Type check_expression(Checker *checker, JoeAstId id) {
              child != JOE_AST_NONE; child = next_child(checker, child)) {
             (void)check_expression(checker, child);
         }
-        return type_unknown();
+        return record_type(checker, id, type_unknown());
     }
     case JOE_AST_MATCH: {
         JoeAstId scrutinee = first_child(checker, id);
@@ -454,10 +501,10 @@ static Type check_expression(Checker *checker, JoeAstId id) {
                 (void)check_expression(checker, arm_child);
             }
         }
-        return type_unknown();
+        return record_type(checker, id, type_unknown());
     }
     default:
-        return type_unknown();
+        return record_type(checker, id, type_unknown());
     }
 }
 
@@ -571,6 +618,27 @@ bool joe_check(const JoeSource *source, const JoeAst *ast,
     } else if (module_count > 1) {
         error_at(&checker, ast->nodes[root - 1].span, "JOE3021",
                  "source file must declare only one module");
+    }
+    for (JoeAstId import = first_child(&checker, root);
+         import != JOE_AST_NONE; import = next_child(&checker, import)) {
+        if (ast->nodes[import - 1].kind != JOE_AST_IMPORT) {
+            continue;
+        }
+        if (!source_text_starts_with(&checker, ast->nodes[import - 1].name_span,
+                                     "std.")) {
+            error_at(&checker, ast->nodes[import - 1].name_span, "JOE3027",
+                     "import cannot be resolved in single-file mode; only std.* imports are available");
+        }
+        for (JoeAstId other = first_child(&checker, root);
+             other != import; other = next_child(&checker, other)) {
+            if (ast->nodes[other - 1].kind == JOE_AST_IMPORT &&
+                name_equal(&checker, ast->nodes[other - 1].name_span,
+                           ast->nodes[import - 1].name_span)) {
+                error_at(&checker, ast->nodes[import - 1].name_span, "JOE3028",
+                         "duplicate import");
+                break;
+            }
+        }
     }
     for (JoeAstId child = first_child(&checker, root); child != JOE_AST_NONE;
          child = next_child(&checker, child)) {

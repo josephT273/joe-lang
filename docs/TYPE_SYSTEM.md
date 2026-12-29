@@ -91,6 +91,12 @@ The current semantic checker implements the initial subset of this design:
   return expressions, and function argument counts.
 - initial named-type registration for structs and aliases, plus struct
   constructor field-name and field-value checks.
+- inferred type tags are recorded on expression AST nodes for later typed-HIR
+  lowering.
+
+Integer literals default to signed `i32` in this initial checker. Literals
+outside that range are rejected until contextual integer typing and explicit
+literal suffixes are implemented.
 
 Composite layouts, generic constraints, module resolution, interface checking,
 and full coercion rules remain unspecified implementation work. Unknown

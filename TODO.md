@@ -70,8 +70,9 @@ Phase 1 is complete only when:
 Begin only after the Phase 1 acceptance gate.
 
 - [x] Add symbol tables and lexical scopes.
-- [ ] Implement module and import resolution.
-- [ ] Define visibility and duplicate-definition diagnostics.
+- [x] Implement single-file module validation and `std.*` import resolution.
+- [x] Define duplicate-definition diagnostics. Visibility modifiers remain
+  deferred until module visibility rules are finalized.
 - [x] Define initial primitive type identities and type representations.
 - [x] Implement name resolution for local expressions and declarations.
 - [x] Implement initial type checking for literals, operators, calls, and
@@ -79,8 +80,8 @@ Begin only after the Phase 1 acceptance gate.
 - [x] Check function argument types and basic struct constructors.
 - [x] Implement local type inference for `let` bindings.
 - [x] Add initial `if`, `while`, and `for` type checking.
-- [ ] Specify and test integer overflow behavior.
-- [ ] Add typed-AST or typed-HIR output for later compiler stages.
+- [x] Specify and test default i32 integer literal range behavior.
+- [x] Add inferred type annotations to AST nodes for later compiler stages.
 
 ## Phase 3: native compilation
 

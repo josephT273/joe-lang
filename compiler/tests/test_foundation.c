@@ -181,6 +181,14 @@ static void test_sema_checks_basic_program(void) {
     assert(joe_lex(&input, &tokens, &diagnostics));
     assert(joe_parse(&input, &tokens, &ast, &diagnostics));
     assert(joe_check(&input, &ast, &diagnostics));
+    bool found_typed_binary = false;
+    for (size_t i = 0; i < ast.count; ++i) {
+        if (ast.nodes[i].kind == JOE_AST_BINARY &&
+            ast.nodes[i].inferred_type == JOE_TYPE_INT) {
+            found_typed_binary = true;
+        }
+    }
+    assert(found_typed_binary);
     joe_ast_free(&ast);
     joe_tokens_free(&tokens);
 }
@@ -273,6 +281,52 @@ static void test_sema_checks_struct_constructors(void) {
     joe_tokens_free(&tokens);
 }
 
+static void test_sema_checks_integer_literal_range(void) {
+    JoeSource input = source(
+        "module numbers\n"
+        "fn main() -> i32 { let value: i32 = 2147483648; return value }\n");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    JoeAst ast;
+    joe_ast_init(&ast);
+    assert(joe_lex(&input, &tokens, &diagnostics));
+    assert(joe_parse(&input, &tokens, &ast, &diagnostics));
+    assert(!joe_check(&input, &ast, &diagnostics));
+    bool found_range_error = false;
+    for (size_t i = 0; i < diagnostics.count; ++i) {
+        found_range_error |= strcmp(diagnostics.items[i].code, "JOE3026") == 0;
+    }
+    assert(found_range_error);
+    joe_ast_free(&ast);
+    joe_tokens_free(&tokens);
+}
+
+static void test_sema_checks_single_file_imports(void) {
+    JoeSource input = source(
+        "module imports\n"
+        "import app.other\n"
+        "import app.other\n"
+        "fn main() {}\n");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    JoeAst ast;
+    joe_ast_init(&ast);
+    assert(joe_lex(&input, &tokens, &diagnostics));
+    assert(joe_parse(&input, &tokens, &ast, &diagnostics));
+    assert(!joe_check(&input, &ast, &diagnostics));
+    bool found_unresolved = false;
+    bool found_duplicate = false;
+    for (size_t i = 0; i < diagnostics.count; ++i) {
+        found_unresolved |= strcmp(diagnostics.items[i].code, "JOE3027") == 0;
+        found_duplicate |= strcmp(diagnostics.items[i].code, "JOE3028") == 0;
+    }
+    assert(found_unresolved && found_duplicate);
+    joe_ast_free(&ast);
+    joe_tokens_free(&tokens);
+}
+
 #ifdef JOE_TEST_MAIN
 int main(void) {
     test_lexer_keywords_and_comments();
@@ -289,6 +343,8 @@ int main(void) {
     test_sema_checks_call_and_constant_types();
     test_sema_requires_one_module();
     test_sema_checks_struct_constructors();
+    test_sema_checks_integer_literal_range();
+    test_sema_checks_single_file_imports();
     puts("joe foundation tests: ok");
     return 0;
 }
