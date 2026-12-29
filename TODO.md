@@ -1,0 +1,111 @@
+# Joe TODO
+
+This list is ordered by dependency. Do not begin a later phase until the
+acceptance criteria for the current phase are met.
+
+## Current status
+
+- [x] Phase 0 language and compiler design documents
+- [x] C17 build and test target
+- [x] Source spans and diagnostic bag
+- [x] Lexer with nested comments and core operators
+- [x] AST storage with stable node IDs
+- [x] Parser foundation and recovery
+- [x] Parser coverage for core declarations and expressions
+- [x] GCC and Clang build validation
+- [ ] Phase 1 acceptance review
+
+## Immediate next step: finish Phase 1
+
+### Parser completeness
+
+- [ ] Define and implement explicit terminator/newline handling.
+- [ ] Parse `while` and `for` statements.
+- [ ] Parse `break` and `continue` as dedicated AST nodes.
+- [ ] Parse full patterns: wildcard, literals, paths, tuple patterns, and
+  record patterns.
+- [ ] Parse match-arm guards if they are accepted by the final syntax.
+- [ ] Parse `unsafe` blocks and `unsafe fn` declarations.
+- [ ] Parse visibility modifiers once the module visibility rules are chosen.
+- [ ] Parse generic constraints after the constraint syntax is finalized.
+- [ ] Preserve operator, literal, identifier, and declaration details in AST
+  nodes without copying source text unnecessarily.
+- [ ] Add parser synchronization points for every declaration and statement
+  boundary.
+
+### Lexer completeness
+
+- [ ] Validate UTF-8 and report invalid byte sequences.
+- [ ] Define and test numeric literal rules, including bases, separators,
+  suffixes, and overflow.
+- [ ] Define escape sequences and validate string and character literals.
+- [ ] Implement the specified string interpolation token model.
+- [ ] Add lexical tests for every token and malformed token case.
+
+### Diagnostics and testing
+
+- [ ] Add diagnostic labels, notes, and related spans.
+- [ ] Add machine-readable JSON diagnostic output.
+- [ ] Add golden diagnostic tests with stable path normalization.
+- [ ] Add parser fixture tests for every grammar production.
+- [ ] Add malformed-input recovery tests that ensure parsing continues.
+- [ ] Run the test suite under GCC, Clang, AddressSanitizer, and Undefined
+  Behavior Sanitizer.
+- [ ] Add a documented supported compiler/platform matrix.
+
+### Phase 1 acceptance gate
+
+Phase 1 is complete only when:
+
+1. valid and invalid fixture coverage exists for the implemented grammar;
+2. diagnostics include source locations and useful recovery behavior;
+3. the project builds cleanly with supported C17 compilers;
+4. sanitizer runs pass;
+5. the parser and AST interfaces are documented;
+6. no semantic or backend behavior is presented as implemented.
+
+## Phase 2: basic language
+
+Begin only after the Phase 1 acceptance gate.
+
+- [ ] Add symbol tables and lexical scopes.
+- [ ] Implement module and import resolution.
+- [ ] Define visibility and duplicate-definition diagnostics.
+- [ ] Define primitive type identities and type representations.
+- [ ] Implement name resolution for expressions and declarations.
+- [ ] Implement type checking for literals, operators, calls, and returns.
+- [ ] Implement local type inference for `let` bindings.
+- [ ] Add `if`, `while`, and `for` type checking.
+- [ ] Specify and test integer overflow behavior.
+- [ ] Add typed-AST or typed-HIR output for later compiler stages.
+
+## Phase 3: native compilation
+
+- [ ] Specify the backend-neutral IR.
+- [ ] Define the Joe runtime ABI boundary.
+- [ ] Lower checked basic-language constructs into IR.
+- [ ] Emit deterministic, readable C17.
+- [ ] Invoke GCC or Clang through a controlled compiler-driver API.
+- [ ] Implement `joec check`, `joec build`, and `joec run`.
+- [ ] Add end-to-end executable tests.
+- [ ] Capture target, compiler version, command line, stderr, and exit status.
+
+## Phase 4 and later
+
+- [ ] Ownership, moves, borrowing, lifetimes, drops, and unsafe boundaries.
+- [ ] Bounds checks and safe collection access.
+- [ ] Enums and exhaustive pattern checking.
+- [ ] Interfaces and generic constraints.
+- [ ] Monomorphization and code-size controls.
+- [ ] Formatter, linter, LSP, test runner, and documentation generator.
+- [ ] Core standard library and package management.
+- [ ] C interoperability, networking, GUI, WebAssembly, and additional
+  backends.
+
+## Process rules
+
+- [ ] Every completed item gets tests and documentation.
+- [ ] Every language change gets a design-decision entry when it affects
+  compatibility, safety, ABI, or implementation complexity.
+- [ ] Keep commits small and phase-specific.
+- [ ] Benchmark before making performance claims.
