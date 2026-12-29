@@ -113,6 +113,20 @@ bool joe_codegen_c(const JoeIrModule *module, FILE *output,
             case JOE_IR_IF_END:
                 fputs("    }\n", output);
                 break;
+            case JOE_IR_WHILE_BEGIN:
+                fputs("    while (", output);
+                value_name(output, instruction->left);
+                fputs(") {\n", output);
+                break;
+            case JOE_IR_WHILE_END:
+                fputs("    }\n", output);
+                break;
+            case JOE_IR_BREAK:
+                fputs("    break;\n", output);
+                break;
+            case JOE_IR_CONTINUE:
+                fputs("    continue;\n", output);
+                break;
             default:
                 codegen_error(diagnostics, "unknown IR opcode");
                 return false;

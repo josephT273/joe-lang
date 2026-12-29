@@ -90,6 +90,7 @@ Begin only after the Phase 1 acceptance gate.
 - [x] Lower checked basic-language arithmetic, locals, calls, and returns into
   IR.
 - [x] Lower checked comparisons and `if/else` control flow into IR.
+- [x] Lower basic `while`, `break`, and `continue` control flow into IR.
 - [x] Emit deterministic, readable C17 for the supported IR subset.
 - [x] Invoke GCC or Clang through a controlled compiler-driver API.
 - [x] Implement basic single-file `joec build` and `joec run`.

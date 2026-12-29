@@ -31,7 +31,11 @@ typedef enum {
     JOE_IR_RETURN_I32,
     JOE_IR_IF_BEGIN,
     JOE_IR_ELSE,
-    JOE_IR_IF_END
+    JOE_IR_IF_END,
+    JOE_IR_WHILE_BEGIN,
+    JOE_IR_WHILE_END,
+    JOE_IR_BREAK,
+    JOE_IR_CONTINUE
 } JoeIrOpcode;
 
 #define JOE_IR_MAX_INSTRUCTIONS 512

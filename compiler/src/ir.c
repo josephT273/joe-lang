@@ -131,7 +131,20 @@ static JoeIrValue lower_expression(Lowerer *lowerer, const JoeAst *ast,
     }
     const JoeAstNode *node = &ast->nodes[id - 1];
     if (node->kind == JOE_AST_LITERAL &&
-        node->token_kind == JOE_TOK_INTEGER) {
+        (node->token_kind == JOE_TOK_INTEGER ||
+         node->token_kind == JOE_TOK_TRUE ||
+         node->token_kind == JOE_TOK_FALSE)) {
+        if (node->token_kind == JOE_TOK_TRUE ||
+            node->token_kind == JOE_TOK_FALSE) {
+            JoeIrInstruction *instruction =
+                add_instruction(lowerer, JOE_IR_CONST_I32);
+            if (instruction == NULL) {
+                return JOE_IR_NONE;
+            }
+            instruction->result = next_value(lowerer);
+            instruction->immediate = node->token_kind == JOE_TOK_TRUE ? 1 : 0;
+            return instruction->result;
+        }
         char buffer[128];
         if (!copy_span_text(lowerer->source, node->span, buffer,
                             sizeof(buffer))) {
@@ -299,6 +312,27 @@ static bool lower_statement(Lowerer *lowerer, const JoeAst *ast, JoeAstId id) {
         }
         return add_instruction(lowerer, JOE_IR_IF_END) != NULL;
     }
+    if (node->kind == JOE_AST_WHILE) {
+        JoeAstId condition = first_child(ast, id);
+        JoeIrValue condition_value = lower_expression(lowerer, ast, condition);
+        JoeIrInstruction *begin = add_instruction(lowerer, JOE_IR_WHILE_BEGIN);
+        if (begin == NULL) {
+            return false;
+        }
+        begin->left = condition_value;
+        JoeAstId body = next_child(ast, condition);
+        for (JoeAstId statement = first_child(ast, body);
+             statement != JOE_AST_NONE; statement = next_child(ast, statement)) {
+            if (!lower_statement(lowerer, ast, statement)) {
+                return false;
+            }
+        }
+        return add_instruction(lowerer, JOE_IR_WHILE_END) != NULL;
+    }
+    if (node->kind == JOE_AST_BREAK || node->kind == JOE_AST_CONTINUE) {
+        return add_instruction(lowerer, node->kind == JOE_AST_BREAK ?
+                               JOE_IR_BREAK : JOE_IR_CONTINUE) != NULL;
+    }
     ir_error(lowerer, node->span, "JOE4010",
              "statement is not supported by the basic C backend");
     return false;
@@ -434,6 +468,10 @@ const char *joe_ir_opcode_name(JoeIrOpcode opcode) {
     case JOE_IR_IF_BEGIN: return "if.begin";
     case JOE_IR_ELSE: return "else";
     case JOE_IR_IF_END: return "if.end";
+    case JOE_IR_WHILE_BEGIN: return "while.begin";
+    case JOE_IR_WHILE_END: return "while.end";
+    case JOE_IR_BREAK: return "break";
+    case JOE_IR_CONTINUE: return "continue";
     }
     return "unknown";
 }
