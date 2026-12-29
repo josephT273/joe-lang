@@ -61,6 +61,30 @@ bool joe_codegen_c(const JoeIrModule *module, FILE *output,
                 value_name(output, instruction->left);
                 fputs(";\n", output);
                 break;
+            case JOE_IR_EQ_I32:
+            case JOE_IR_NE_I32:
+            case JOE_IR_LT_I32:
+            case JOE_IR_LE_I32:
+            case JOE_IR_GT_I32:
+            case JOE_IR_GE_I32:
+            case JOE_IR_AND_I32:
+            case JOE_IR_OR_I32: {
+                const char *operator = instruction->opcode == JOE_IR_EQ_I32 ?
+                    " == " : instruction->opcode == JOE_IR_NE_I32 ? " != " :
+                    instruction->opcode == JOE_IR_LT_I32 ? " < " :
+                    instruction->opcode == JOE_IR_LE_I32 ? " <= " :
+                    instruction->opcode == JOE_IR_GT_I32 ? " > " :
+                    instruction->opcode == JOE_IR_GE_I32 ? " >= " :
+                    instruction->opcode == JOE_IR_AND_I32 ? " && " : " || ";
+                fputs("    int32_t ", output);
+                value_name(output, instruction->result);
+                fputs(" = ", output);
+                value_name(output, instruction->left);
+                fputs(operator, output);
+                value_name(output, instruction->right);
+                fputs(";\n", output);
+                break;
+            }
             case JOE_IR_CALL:
                 fputs("    int32_t ", output);
                 value_name(output, instruction->result);
@@ -77,6 +101,17 @@ bool joe_codegen_c(const JoeIrModule *module, FILE *output,
                 fputs("    return ", output);
                 value_name(output, instruction->left);
                 fputs(";\n", output);
+                break;
+            case JOE_IR_IF_BEGIN:
+                fputs("    if (", output);
+                value_name(output, instruction->left);
+                fputs(") {\n", output);
+                break;
+            case JOE_IR_ELSE:
+                fputs("    } else {\n", output);
+                break;
+            case JOE_IR_IF_END:
+                fputs("    }\n", output);
                 break;
             default:
                 codegen_error(diagnostics, "unknown IR opcode");

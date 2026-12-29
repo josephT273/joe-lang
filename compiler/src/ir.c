@@ -202,9 +202,106 @@ static JoeIrValue lower_expression(Lowerer *lowerer, const JoeAst *ast,
         instruction->result = next_value(lowerer);
         return instruction->result;
     }
+    if (node->kind == JOE_AST_BINARY &&
+        (node->token_kind == JOE_TOK_EQUAL_EQUAL ||
+         node->token_kind == JOE_TOK_BANG_EQUAL ||
+         node->token_kind == JOE_TOK_LESS ||
+         node->token_kind == JOE_TOK_LESS_EQUAL ||
+         node->token_kind == JOE_TOK_GREATER ||
+         node->token_kind == JOE_TOK_GREATER_EQUAL ||
+         node->token_kind == JOE_TOK_AND_AND ||
+         node->token_kind == JOE_TOK_OR_OR)) {
+        JoeIrOpcode opcode = node->token_kind == JOE_TOK_EQUAL_EQUAL ?
+            JOE_IR_EQ_I32 : node->token_kind == JOE_TOK_BANG_EQUAL ?
+            JOE_IR_NE_I32 : node->token_kind == JOE_TOK_LESS ?
+            JOE_IR_LT_I32 : node->token_kind == JOE_TOK_LESS_EQUAL ?
+            JOE_IR_LE_I32 : node->token_kind == JOE_TOK_GREATER ?
+            JOE_IR_GT_I32 : node->token_kind == JOE_TOK_GREATER_EQUAL ?
+            JOE_IR_GE_I32 : node->token_kind == JOE_TOK_AND_AND ?
+            JOE_IR_AND_I32 : JOE_IR_OR_I32;
+        JoeAstId left = first_child(ast, id);
+        JoeIrValue left_value = lower_expression(lowerer, ast, left);
+        JoeIrValue right_value = lower_expression(lowerer, ast, next_child(ast, left));
+        JoeIrInstruction *instruction = add_instruction(lowerer, opcode);
+        if (instruction == NULL) {
+            return JOE_IR_NONE;
+        }
+        instruction->left = left_value;
+        instruction->right = right_value;
+        instruction->result = next_value(lowerer);
+        return instruction->result;
+    }
     ir_error(lowerer, node->span, "JOE4006",
              "construct is not supported by the basic C backend");
     return JOE_IR_NONE;
+}
+
+static bool lower_statement(Lowerer *lowerer, const JoeAst *ast, JoeAstId id) {
+    const JoeAstNode *node = &ast->nodes[id - 1];
+    if (node->kind == JOE_AST_LET) {
+        JoeIrValue value = lower_expression(lowerer, ast, first_child(ast, id));
+        return add_local(lowerer, node->name_span, value);
+    }
+    if (node->kind == JOE_AST_RETURN) {
+        JoeIrValue value = lower_expression(lowerer, ast, first_child(ast, id));
+        JoeIrInstruction *instruction =
+            add_instruction(lowerer, JOE_IR_RETURN_I32);
+        if (instruction == NULL) {
+            return false;
+        }
+        instruction->left = value;
+        return true;
+    }
+    if (node->kind == JOE_AST_EXPR_STMT) {
+        JoeAstId expression = first_child(ast, id);
+        if (expression != JOE_AST_NONE &&
+            ast->nodes[expression - 1].kind == JOE_AST_IF) {
+            return lower_statement(lowerer, ast, expression);
+        }
+        (void)lower_expression(lowerer, ast, expression);
+        return true;
+    }
+    if (node->kind == JOE_AST_IF) {
+        JoeAstId condition = first_child(ast, id);
+        JoeIrValue condition_value = lower_expression(lowerer, ast, condition);
+        JoeIrInstruction *begin = add_instruction(lowerer, JOE_IR_IF_BEGIN);
+        if (begin == NULL) {
+            return false;
+        }
+        begin->left = condition_value;
+        JoeAstId then_block = next_child(ast, condition);
+        for (JoeAstId statement = first_child(ast, then_block);
+             statement != JOE_AST_NONE; statement = next_child(ast, statement)) {
+            if (!lower_statement(lowerer, ast, statement)) {
+                return false;
+            }
+        }
+        JoeAstId else_node = next_child(ast, then_block);
+        if (else_node != JOE_AST_NONE) {
+            JoeIrInstruction *else_instruction =
+                add_instruction(lowerer, JOE_IR_ELSE);
+            if (else_instruction == NULL) {
+                return false;
+            }
+            if (ast->nodes[else_node - 1].kind == JOE_AST_BLOCK) {
+                for (JoeAstId statement = first_child(ast, else_node);
+                     statement != JOE_AST_NONE;
+                     statement = next_child(ast, statement)) {
+                    if (!lower_statement(lowerer, ast, statement)) {
+                        return false;
+                    }
+                }
+            } else {
+                ir_error(lowerer, ast->nodes[else_node - 1].span, "JOE4012",
+                         "else-if is not supported by the basic IR backend");
+                return false;
+            }
+        }
+        return add_instruction(lowerer, JOE_IR_IF_END) != NULL;
+    }
+    ir_error(lowerer, node->span, "JOE4010",
+             "statement is not supported by the basic C backend");
+    return false;
 }
 
 static bool lower_function(const JoeSource *source, const JoeAst *ast,
@@ -252,24 +349,12 @@ static bool lower_function(const JoeSource *source, const JoeAst *ast,
     for (JoeAstId statement = first_child(ast, block);
          statement != JOE_AST_NONE; statement = next_child(ast, statement)) {
         const JoeAstNode *statement_node = &ast->nodes[statement - 1];
-        if (statement_node->kind == JOE_AST_LET) {
-            JoeIrValue value = lower_expression(&lowerer, ast,
-                                                first_child(ast, statement));
-            add_local(&lowerer, statement_node->name_span, value);
-        } else if (statement_node->kind == JOE_AST_RETURN) {
-            JoeIrValue value = lower_expression(&lowerer, ast,
-                                                first_child(ast, statement));
-            JoeIrInstruction *instruction =
-                add_instruction(&lowerer, JOE_IR_RETURN_I32);
-            if (instruction == NULL) {
-                return false;
+        if (!lower_statement(&lowerer, ast, statement)) {
+            if (diagnostics->count == 0) {
+                ir_error(&lowerer, statement_node->span, "JOE4010",
+                         "statement is not supported by the basic C backend");
             }
-            instruction->left = value;
-        } else if (statement_node->kind == JOE_AST_EXPR_STMT) {
-            (void)lower_expression(&lowerer, ast, first_child(ast, statement));
-        } else {
-            ir_error(&lowerer, statement_node->span, "JOE4010",
-                     "statement is not supported by the basic C backend");
+            return false;
         }
     }
     bool has_return = false;
@@ -336,8 +421,19 @@ const char *joe_ir_opcode_name(JoeIrOpcode opcode) {
     case JOE_IR_MUL_I32: return "mul.i32";
     case JOE_IR_DIV_I32: return "div.i32";
     case JOE_IR_NEG_I32: return "neg.i32";
+    case JOE_IR_EQ_I32: return "eq.i32";
+    case JOE_IR_NE_I32: return "ne.i32";
+    case JOE_IR_LT_I32: return "lt.i32";
+    case JOE_IR_LE_I32: return "le.i32";
+    case JOE_IR_GT_I32: return "gt.i32";
+    case JOE_IR_GE_I32: return "ge.i32";
+    case JOE_IR_AND_I32: return "and.i32";
+    case JOE_IR_OR_I32: return "or.i32";
     case JOE_IR_CALL: return "call";
     case JOE_IR_RETURN_I32: return "return.i32";
+    case JOE_IR_IF_BEGIN: return "if.begin";
+    case JOE_IR_ELSE: return "else";
+    case JOE_IR_IF_END: return "if.end";
     }
     return "unknown";
 }

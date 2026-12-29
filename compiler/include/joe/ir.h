@@ -19,8 +19,19 @@ typedef enum {
     JOE_IR_MUL_I32,
     JOE_IR_DIV_I32,
     JOE_IR_NEG_I32,
+    JOE_IR_EQ_I32,
+    JOE_IR_NE_I32,
+    JOE_IR_LT_I32,
+    JOE_IR_LE_I32,
+    JOE_IR_GT_I32,
+    JOE_IR_GE_I32,
+    JOE_IR_AND_I32,
+    JOE_IR_OR_I32,
     JOE_IR_CALL,
-    JOE_IR_RETURN_I32
+    JOE_IR_RETURN_I32,
+    JOE_IR_IF_BEGIN,
+    JOE_IR_ELSE,
+    JOE_IR_IF_END
 } JoeIrOpcode;
 
 #define JOE_IR_MAX_INSTRUCTIONS 512

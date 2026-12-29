@@ -44,7 +44,8 @@ stage should call GCC, emit C, or depend on a backend data structure.
 ## Phase 3 bootstrap status
 
 The repository now contains a small backend-independent IR with explicit
-integer constants, arithmetic, negation, direct calls, parameters, and returns.
+integer constants, arithmetic, comparisons, conditionals, negation, direct
+calls, parameters, and returns.
 `joec --emit-c file.joe` lowers the checked basic-language subset to readable
 C17. The generated C is then compiled by an external GCC or Clang invocation;
 the driver does not yet own `build` or `run` commands.

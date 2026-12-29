@@ -39,7 +39,8 @@ Implemented:
 - initial Phase 2 semantic checking for local scopes, primitive types, names,
   function calls, operators, conditions, returns, and `let` inference.
 - initial backend-independent IR and `joec --emit-c` C17 generation for integer
-  arithmetic, locals, parameters, returns, and direct function calls.
+  arithmetic, comparisons, conditionals, locals, parameters, returns, and
+  direct function calls.
 - controlled native driver commands: `joec --build` and `joec --run`;
 
 Not implemented yet:
