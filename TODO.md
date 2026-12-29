@@ -79,6 +79,7 @@ Begin only after the Phase 1 acceptance gate.
   returns.
 - [x] Check function argument types and basic struct constructors.
 - [x] Implement local type inference for `let` bindings.
+- [x] Enforce immutable-by-default bindings and `let mut` assignments.
 - [x] Add initial `if`, `while`, and `for` type checking.
 - [x] Specify and test default i32 integer literal range behavior.
 - [x] Add inferred type annotations to AST nodes for later compiler stages.

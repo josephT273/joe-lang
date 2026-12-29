@@ -351,6 +351,34 @@ static void test_ir_rejects_control_outside_loop(void) {
     joe_tokens_free(&tokens);
 }
 
+static void test_sema_enforces_mutable_bindings(void) {
+    JoeSource input = source(
+        "module mutability\n"
+        "fn main() -> i32 {\n"
+        "    let value: i32 = 1\n"
+        "    value = 2\n"
+        "    let mut other: i32 = 1\n"
+        "    other = 2\n"
+        "    return other\n"
+        "}\n");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    JoeAst ast;
+    joe_ast_init(&ast);
+    assert(joe_lex(&input, &tokens, &diagnostics));
+    assert(joe_parse(&input, &tokens, &ast, &diagnostics));
+    assert(!joe_check(&input, &ast, &diagnostics));
+    bool found_immutable_error = false;
+    for (size_t i = 0; i < diagnostics.count; ++i) {
+        found_immutable_error |=
+            strcmp(diagnostics.items[i].code, "JOE3030") == 0;
+    }
+    assert(found_immutable_error);
+    joe_ast_free(&ast);
+    joe_tokens_free(&tokens);
+}
+
 #ifdef JOE_TEST_MAIN
 int main(void) {
     test_lexer_keywords_and_comments();
@@ -370,6 +398,7 @@ int main(void) {
     test_sema_checks_integer_literal_range();
     test_sema_checks_single_file_imports();
     test_ir_rejects_control_outside_loop();
+    test_sema_enforces_mutable_bindings();
     puts("joe foundation tests: ok");
     return 0;
 }

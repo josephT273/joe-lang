@@ -68,6 +68,7 @@ typedef struct {
     JoeSpan span;
     JoeSpan name_span;
     JoeSpan type_span;
+    bool mutable_binding;
     JoeAstId first_child;
     JoeAstId next_sibling;
 } JoeAstNode;

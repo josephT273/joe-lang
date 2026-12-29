@@ -18,6 +18,10 @@ An owner is dropped at the end of its scope, in reverse declaration order.
 Types may implement a destructor-like `drop` operation. Destruction is
 deterministic and does not run twice for a moved value.
 
+The current checker implements the first related invariant: local bindings are
+immutable by default and mutation requires `let mut`. Full move tracking,
+borrowing, and lifetime validation are later compiler phases.
+
 ## Borrowing
 
 `&T` is a shared borrow and `&mut T` is an exclusive mutable borrow.

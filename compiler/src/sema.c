@@ -29,6 +29,7 @@ typedef struct {
     Type type;
     JoeAstId declaration;
     unsigned depth;
+    bool mutable_binding;
 } Symbol;
 
 #define MAX_SYMBOLS 512
@@ -205,7 +206,7 @@ static Type resolve_type(Checker *checker, Type type, JoeSpan span) {
 }
 
 static void declare(Checker *checker, JoeSpan name, Type type,
-                    JoeAstId declaration) {
+                    JoeAstId declaration, bool mutable_binding) {
     if (!span_valid(name)) {
         return;
     }
@@ -225,7 +226,7 @@ static void declare(Checker *checker, JoeSpan name, Type type,
         return;
     }
     checker->symbols[checker->symbol_count++] =
-        (Symbol){name, type, declaration, checker->depth};
+        (Symbol){name, type, declaration, checker->depth, mutable_binding};
 }
 
 static void enter_scope(Checker *checker) {
@@ -390,6 +391,14 @@ static Type check_expression(Checker *checker, JoeAstId id) {
                                (Type){TYPE_BOOL, 1, false, joe_span(0, 0)});
         }
         if (operator == JOE_TOK_EQUAL) {
+            if (checker->ast->nodes[left_id - 1].kind == JOE_AST_NAME) {
+                Symbol *target = lookup(checker,
+                                        checker->ast->nodes[left_id - 1].span);
+                if (target != NULL && !target->mutable_binding) {
+                    error_at(checker, checker->ast->nodes[left_id - 1].span,
+                             "JOE3030", "cannot assign to an immutable binding");
+                }
+            }
             if (!type_equal(checker, left, right)) {
                 error_at(checker, node->span, "JOE3018",
                          "assigned value has a different type");
@@ -523,7 +532,8 @@ static void check_statement(Checker *checker, JoeAstId id) {
                      "initializer type does not match binding type");
         }
         declare(checker, node->name_span,
-                span_valid(node->type_span) ? declared : actual, id);
+                span_valid(node->type_span) ? declared : actual, id,
+                node->mutable_binding);
         break;
     }
     case JOE_AST_RETURN: {
@@ -587,9 +597,9 @@ static void check_function(Checker *checker, JoeAstId function) {
         const JoeAstNode *child_node = &checker->ast->nodes[child - 1];
         if (child_node->kind == JOE_AST_PARAM) {
             declare(checker, child_node->name_span,
-                    resolve_type(checker,
+                                 resolve_type(checker,
                                  type_from_span(checker, child_node->type_span),
-                                 child_node->type_span), child);
+                                 child_node->type_span), child, false);
         } else if (child_node->kind == JOE_AST_BLOCK) {
             check_statement(checker, child);
         }
@@ -646,18 +656,21 @@ bool joe_check(const JoeSource *source, const JoeAst *ast,
         if (node->kind == JOE_AST_STRUCT || node->kind == JOE_AST_ENUM ||
             node->kind == JOE_AST_TYPE) {
             declare(&checker, node->name_span,
-                    (Type){TYPE_NAMED, 0, false, node->name_span}, child);
+                    (Type){TYPE_NAMED, 0, false, node->name_span}, child,
+                    false);
         } else if (node->kind == JOE_AST_FN) {
             declare(&checker, node->name_span,
-                    (Type){TYPE_FUNCTION, 0, false, joe_span(0, 0)}, child);
+                    (Type){TYPE_FUNCTION, 0, false, joe_span(0, 0)}, child,
+                    false);
         } else if (node->kind == JOE_AST_CONST) {
             declare(&checker, node->name_span,
-                    type_from_span(&checker, node->type_span), child);
+                    type_from_span(&checker, node->type_span), child, false);
         } else if (node->kind == JOE_AST_UNSAFE &&
                    first_child(&checker, child) != JOE_AST_NONE) {
             JoeAstId function = first_child(&checker, child);
             declare(&checker, ast->nodes[function - 1].name_span,
-                    (Type){TYPE_FUNCTION, 0, false, joe_span(0, 0)}, function);
+                    (Type){TYPE_FUNCTION, 0, false, joe_span(0, 0)}, function,
+                    false);
         }
     }
     for (JoeAstId child = first_child(&checker, root); child != JOE_AST_NONE;

@@ -38,6 +38,7 @@ Implemented:
 - GCC, Clang, AddressSanitizer, and UndefinedBehaviorSanitizer validation.
 - initial Phase 2 semantic checking for local scopes, primitive types, names,
   function calls, operators, conditions, returns, and `let` inference.
+- immutable-by-default local bindings with `let mut` assignment validation;
 - initial backend-independent IR and `joec --emit-c` C17 generation for integer
   arithmetic, comparisons, conditionals, `while` loops, locals, parameters,
   returns, and direct function calls.

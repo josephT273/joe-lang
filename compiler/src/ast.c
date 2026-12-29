@@ -29,7 +29,7 @@ JoeAstId joe_ast_add(JoeAst *ast, JoeAstKind kind, JoeSpan span) {
     }
     ast->nodes[ast->count] = (JoeAstNode){
         kind, JOE_TOK_ERROR, JOE_TYPE_UNKNOWN, span,
-        joe_span(0, 0), joe_span(0, 0),
+        joe_span(0, 0), joe_span(0, 0), false,
         JOE_AST_NONE, JOE_AST_NONE
     };
     return (JoeAstId)++ast->count;

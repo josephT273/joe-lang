@@ -448,7 +448,7 @@ static JoeAstId parse_block(Parser *parser) {
         JoeAstId statement;
         if (match(parser, JOE_TOK_LET)) {
             const JoeToken *let_start = previous(parser);
-            (void)match(parser, JOE_TOK_MUT);
+            bool mutable_binding = match(parser, JOE_TOK_MUT);
             const JoeToken *binding = peek(parser);
             expect(parser, JOE_TOK_IDENTIFIER, "expected binding name");
             JoeSpan type_span = joe_span(0, 0);
@@ -461,6 +461,7 @@ static JoeAstId parse_block(Parser *parser) {
                                    parser->tokens->items[parser->current - 1].span));
             parser->ast->nodes[statement - 1].name_span = binding->span;
             parser->ast->nodes[statement - 1].type_span = type_span;
+            parser->ast->nodes[statement - 1].mutable_binding = mutable_binding;
             child(parser, statement, parse_expression(parser, 0));
         } else if (match(parser, JOE_TOK_RETURN)) {
             const JoeToken *return_start = previous(parser);
