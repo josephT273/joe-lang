@@ -6,7 +6,7 @@ COMPILER_SRCS := $(wildcard compiler/src/*.c)
 LIB_SRCS := $(filter-out compiler/src/main.c,$(COMPILER_SRCS))
 TEST_SRCS := $(wildcard compiler/tests/*.c)
 
-.PHONY: all test test-golden test-sanitize clean
+.PHONY: all test test-golden test-codegen test-sanitize clean
 
 all: $(BUILD_DIR)/joec
 
@@ -24,6 +24,9 @@ test: $(BUILD_DIR)/joe_tests
 
 test-golden: $(BUILD_DIR)/joec
 	sh compiler/tests/run_golden.sh
+
+test-codegen: $(BUILD_DIR)/joec
+	sh compiler/tests/run_codegen.sh
 
 $(BUILD_DIR)/joe_tests_sanitize: $(LIB_SRCS) $(TEST_SRCS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(SANITIZE_FLAGS) -DJOE_TEST_MAIN -o $@ $(LIB_SRCS) $(TEST_SRCS)

@@ -41,6 +41,18 @@ stage should call GCC, emit C, or depend on a backend data structure.
 - **Driver:** command-line parsing, dependency discovery, caching, diagnostics,
   backend selection, and process execution.
 
+## Phase 3 bootstrap status
+
+The repository now contains a small backend-independent IR with explicit
+integer constants, arithmetic, negation, direct calls, parameters, and returns.
+`joec --emit-c file.joe` lowers the checked basic-language subset to readable
+C17. The generated C is then compiled by an external GCC or Clang invocation;
+the driver does not yet own `build` or `run` commands.
+
+Unsupported AST constructs produce `JOE4xxx` diagnostics in the IR/backend
+layer. This is intentional: the C backend must not silently erase language
+semantics.
+
 ## Representation decisions
 
 Use arena-like compilation allocations with explicit compiler context ownership;

@@ -38,6 +38,8 @@ Implemented:
 - GCC, Clang, AddressSanitizer, and UndefinedBehaviorSanitizer validation.
 - initial Phase 2 semantic checking for local scopes, primitive types, names,
   function calls, operators, conditions, returns, and `let` inference.
+- initial backend-independent IR and `joec --emit-c` C17 generation for integer
+  arithmetic, locals, parameters, returns, and direct function calls.
 
 Not implemented yet:
 
@@ -48,6 +50,8 @@ Not implemented yet:
 - semantic string interpolation; interpolation text is currently lexed as part
   of a string literal;
 - typed HIR;
+- `joec build` and `joec run`; the current native path exposes generated C
+  through `--emit-c`;
 - ownership checking;
 - IR, code generation, and native executable generation.
 

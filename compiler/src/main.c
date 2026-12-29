@@ -32,19 +32,26 @@ static char *read_file(const char *path, size_t *length) {
 
 int main(int argc, char **argv) {
     bool json = false;
+    bool emit_c = false;
     const char *path = NULL;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--json") == 0) {
             json = true;
+        } else if (strcmp(argv[i], "--emit-c") == 0) {
+            emit_c = true;
         } else if (path == NULL) {
             path = argv[i];
         } else {
-            fprintf(stderr, "usage: joec [--json] <source.joe>\n");
+            fprintf(stderr, "usage: joec [--json|--emit-c] <source.joe>\n");
             return 2;
         }
     }
     if (path == NULL) {
-        fprintf(stderr, "usage: joec [--json] <source.joe>\n");
+        fprintf(stderr, "usage: joec [--json|--emit-c] <source.joe>\n");
+        return 2;
+    }
+    if (json && emit_c) {
+        fprintf(stderr, "joec: --json and --emit-c cannot be combined\n");
         return 2;
     }
     size_t length = 0;
@@ -64,12 +71,20 @@ int main(int argc, char **argv) {
     if (diagnostics.count == 0) {
         joe_check(&source, &ast, &diagnostics);
     }
-    if (json) {
-        joe_diagnostics_print_json(&source, &diagnostics);
-    } else {
-        joe_diagnostics_print(&source, &diagnostics);
-    }
     bool success = diagnostics.count == 0;
+    if (emit_c && success) {
+        JoeIrModule module;
+        joe_ir_init(&module);
+        success = joe_ir_build(&source, &ast, &module, &diagnostics) &&
+            joe_codegen_c(&module, stdout, &diagnostics);
+    }
+    if (!success || !emit_c) {
+        if (json) {
+            joe_diagnostics_print_json(&source, &diagnostics);
+        } else {
+            joe_diagnostics_print(&source, &diagnostics);
+        }
+    }
     joe_ast_free(&ast);
     joe_tokens_free(&tokens);
     free(text);

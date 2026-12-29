@@ -14,6 +14,10 @@ return stable nonzero exit codes for invalid source, configuration errors,
 backend failures, and test failures. `--json` diagnostics are required for
 editor and CI integration; human-readable output is the default.
 
+The current Phase 3 bootstrap additionally provides
+`joec --emit-c <source.joe>`, which writes C17 for the supported basic-language
+subset. It is not yet a replacement for `joec build` or `joec run`.
+
 ## Build model
 
 A project has a manifest, a source root, dependency declarations, and a lock

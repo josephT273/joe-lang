@@ -85,10 +85,11 @@ Begin only after the Phase 1 acceptance gate.
 
 ## Phase 3: native compilation
 
-- [ ] Specify the backend-neutral IR.
+- [x] Specify the initial backend-neutral IR.
 - [ ] Define the Joe runtime ABI boundary.
-- [ ] Lower checked basic-language constructs into IR.
-- [ ] Emit deterministic, readable C17.
+- [x] Lower checked basic-language arithmetic, locals, calls, and returns into
+  IR.
+- [x] Emit deterministic, readable C17 for the supported IR subset.
 - [ ] Invoke GCC or Clang through a controlled compiler-driver API.
 - [ ] Implement `joec check`, `joec build`, and `joec run`.
 - [ ] Add end-to-end executable tests.
