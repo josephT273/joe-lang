@@ -11,6 +11,9 @@ Current capabilities:
 - go to definition;
 - document symbols.
 
+Completion is available automatically after typing and can also be invoked
+with the editor's normal completion shortcut (`Ctrl+Space`).
+
 Build it from the repository root:
 
 ```sh
