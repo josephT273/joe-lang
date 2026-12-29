@@ -1,0 +1,46 @@
+# Joe Toolchain
+
+## Command-line interface
+
+The planned executable is `joec`:
+
+```text
+joec new | build | run | check | fmt | lint | test | doc | lsp
+joec add | clean
+```
+
+The initial driver should prioritize `check`, `build`, and `run`. Commands must
+return stable nonzero exit codes for invalid source, configuration errors,
+backend failures, and test failures. `--json` diagnostics are required for
+editor and CI integration; human-readable output is the default.
+
+## Build model
+
+A project has a manifest, a source root, dependency declarations, and a lock
+file once package management exists. Builds should be reproducible: record
+compiler version, target, optimization mode, feature flags, dependencies, and
+backend command. Network access is never implicit during a normal build.
+
+## Editor tooling
+
+The LSP server should reuse lexer, parser, name-resolution, type, and diagnostic
+libraries rather than reimplementing them. Initial capabilities are document
+symbols, hover, completion, definition, references, rename, formatting, and
+diagnostics. Incremental analysis and cancellation are required before the LSP
+is considered production-ready.
+
+Formatter output must be deterministic and should operate on a syntax tree that
+retains enough source structure to preserve comments.
+
+## Debugging and testing
+
+The test runner compiles test modules, isolates test cases where possible, and
+reports source locations. A future Debug Adapter Protocol implementation should
+emit DWARF-compatible information through the selected native backend.
+
+## Integration targets
+
+VS Code, Zed, Helix, and Neovim can consume the LSP and syntax grammars.
+Editor-specific extensions must remain thin and must not contain language
+semantics.
+
