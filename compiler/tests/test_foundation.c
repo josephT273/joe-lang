@@ -33,6 +33,32 @@ static void test_lexer_reports_invalid_character(void) {
     joe_tokens_free(&tokens);
 }
 
+static void test_lexer_validates_literals(void) {
+    JoeSource input = source("0xff 0b1010 1_000 'x' \"ok\\n\" \"bad\\q\"");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    (void)joe_lex(&input, &tokens, &diagnostics);
+    assert(diagnostics.count == 1);
+    assert(strcmp(diagnostics.items[0].code, "JOE1004") == 0);
+    assert(tokens.items[0].kind == JOE_TOK_INTEGER);
+    assert(tokens.items[1].kind == JOE_TOK_INTEGER);
+    assert(tokens.items[2].kind == JOE_TOK_INTEGER);
+    joe_tokens_free(&tokens);
+}
+
+static void test_lexer_rejects_invalid_utf8(void) {
+    const char bytes[] = {'m', 'o', 'd', 'u', 'l', 'e', ' ', (char)0xff};
+    JoeSource input = {"invalid-utf8.joe", bytes, sizeof(bytes)};
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    assert(!joe_lex(&input, &tokens, &diagnostics));
+    assert(diagnostics.count > 0);
+    assert(strcmp(diagnostics.items[0].code, "JOE1005") == 0);
+    joe_tokens_free(&tokens);
+}
+
 static void test_parser_builds_declaration_tree(void) {
     JoeSource input = source(
         "module main\n"
@@ -114,14 +140,45 @@ static void test_ast_preserves_operator_tokens(void) {
     joe_tokens_free(&tokens);
 }
 
+static void test_parser_accepts_loops_and_unsafe(void) {
+    JoeSource input = source(
+        "module loops\n"
+        "unsafe fn raw() { unsafe { break } }\n"
+        "fn main() {\n"
+        "    while true { break }\n"
+        "    for item in items { continue }\n"
+        "}\n");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    JoeAst ast;
+    joe_ast_init(&ast);
+    assert(joe_lex(&input, &tokens, &diagnostics));
+    assert(joe_parse(&input, &tokens, &ast, &diagnostics));
+    bool found_while = false;
+    bool found_for = false;
+    bool found_unsafe = false;
+    for (size_t i = 0; i < ast.count; ++i) {
+        found_while |= ast.nodes[i].kind == JOE_AST_WHILE;
+        found_for |= ast.nodes[i].kind == JOE_AST_FOR;
+        found_unsafe |= ast.nodes[i].kind == JOE_AST_UNSAFE;
+    }
+    assert(found_while && found_for && found_unsafe);
+    joe_ast_free(&ast);
+    joe_tokens_free(&tokens);
+}
+
 #ifdef JOE_TEST_MAIN
 int main(void) {
     test_lexer_keywords_and_comments();
     test_lexer_reports_invalid_character();
+    test_lexer_validates_literals();
+    test_lexer_rejects_invalid_utf8();
     test_parser_builds_declaration_tree();
     test_parser_recovers_from_missing_field_comma();
     test_parser_accepts_advanced_declarations_and_expressions();
     test_ast_preserves_operator_tokens();
+    test_parser_accepts_loops_and_unsafe();
     puts("joe foundation tests: ok");
     return 0;
 }

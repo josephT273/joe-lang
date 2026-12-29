@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static char *read_file(const char *path, size_t *length) {
     FILE *file = fopen(path, "rb");
@@ -30,17 +31,29 @@ static char *read_file(const char *path, size_t *length) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 2) {
-        fprintf(stderr, "usage: joec <source.joe>\n");
+    bool json = false;
+    const char *path = NULL;
+    for (int i = 1; i < argc; ++i) {
+        if (strcmp(argv[i], "--json") == 0) {
+            json = true;
+        } else if (path == NULL) {
+            path = argv[i];
+        } else {
+            fprintf(stderr, "usage: joec [--json] <source.joe>\n");
+            return 2;
+        }
+    }
+    if (path == NULL) {
+        fprintf(stderr, "usage: joec [--json] <source.joe>\n");
         return 2;
     }
     size_t length = 0;
-    char *text = read_file(argv[1], &length);
+    char *text = read_file(path, &length);
     if (text == NULL) {
-        fprintf(stderr, "joec: could not read '%s'\n", argv[1]);
+        fprintf(stderr, "joec: could not read '%s'\n", path);
         return 2;
     }
-    JoeSource source = {argv[1], text, length};
+    JoeSource source = {path, text, length};
     JoeDiagnosticBag diagnostics;
     joe_diagnostics_init(&diagnostics);
     JoeTokenArray tokens;
@@ -48,7 +61,11 @@ int main(int argc, char **argv) {
     JoeAst ast;
     joe_ast_init(&ast);
     joe_parse(&source, &tokens, &ast, &diagnostics);
-    joe_diagnostics_print(&source, &diagnostics);
+    if (json) {
+        joe_diagnostics_print_json(&source, &diagnostics);
+    } else {
+        joe_diagnostics_print(&source, &diagnostics);
+    }
     bool success = diagnostics.count == 0;
     joe_ast_free(&ast);
     joe_tokens_free(&tokens);

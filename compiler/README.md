@@ -9,6 +9,8 @@ From the repository root:
 ```sh
 make
 make test
+make test-golden
+make test-sanitize
 CC=clang make clean all test
 ```
 
@@ -24,18 +26,36 @@ Implemented:
 - keyword, identifier, numeric, string, character, comment, and operator
   lexing;
 - nested block comments;
+- UTF-8 validation, numeric-base/separator lexing, and escape validation;
 - AST storage with stable numeric node IDs;
 - parser recovery for modules, imports, structs, functions, types, blocks,
   enums, interfaces, `impl` blocks, constants, generic parameter lists,
   `let`, `return`, calls, constructors, closures, field access, indexing,
-  `if`, `match`, unary, and binary expressions;
-- unit tests and valid/invalid source fixtures.
+  `if`, `match` patterns, `while`, `for`, `break`, `continue`, `unsafe`,
+  unary, and binary expressions;
+- human-readable and JSON diagnostics;
+- unit tests, valid/invalid fixtures, and a golden diagnostic test;
+- GCC, Clang, AddressSanitizer, and UndefinedBehaviorSanitizer validation.
 
 Not implemented yet:
 
 - name resolution and type checking;
+- semantic string interpolation; interpolation text is currently lexed as part
+  of a string literal;
 - ownership checking;
 - IR, code generation, and native executable generation.
 
 Those belong to later phases or to the remaining Phase 1 parser work and are
 not represented as complete functionality by this foundation.
+
+## Phase 1 support matrix
+
+| Component | Supported validation target |
+| --- | --- |
+| Compiler language | C17 |
+| Unix-like build | GCC and Clang |
+| Diagnostics/tests | Linux x86-64 in this repository environment |
+| Memory checks | AddressSanitizer and UndefinedBehaviorSanitizer |
+
+Other operating systems and architectures are not claimed as supported until
+they have dedicated CI or reproducible validation.

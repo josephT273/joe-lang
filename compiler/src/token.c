@@ -32,6 +32,7 @@ const char *joe_token_kind_name(JoeTokenKind kind) {
     case JOE_TOK_BREAK: return "break";
     case JOE_TOK_CONTINUE: return "continue";
     case JOE_TOK_UNSAFE: return "unsafe";
+    case JOE_TOK_IN: return "in";
     case JOE_TOK_TRUE: return "true";
     case JOE_TOK_FALSE: return "false";
     case JOE_TOK_LPAREN: return "(";

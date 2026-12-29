@@ -25,6 +25,7 @@ code execution, and its accepted values must implement the formatting contract.
 source          = module_decl, { import_decl }, { declaration }, eof ;
 module_decl     = "module", path, terminator ;
 import_decl     = "import", path, [ "as", identifier ], terminator ;
+terminator      = ";" | implicit_line_terminator ;
 
 declaration     = struct_decl | enum_decl | interface_decl | impl_decl
                 | fn_decl | const_decl | type_decl ;
@@ -77,6 +78,12 @@ type            = path | "&", [ "mut" ], type | "*", type
                 | "fn", "(", [ type_list ], ")", "->", type
                 | identifier, [ "<", type_list, ">" ] ;
 ```
+
+For v0.1, an implicit line terminator is recognized at declaration and
+statement boundaries. Newlines are not semantically significant inside
+parentheses, brackets, or braces. A semicolon may always be used where a
+terminator is accepted. The lexer retains source offsets for diagnostics but
+does not expose newline tokens to later semantic phases.
 
 ## Deliberate syntax choices
 

@@ -90,6 +90,7 @@ static void synchronize(Parser *parser) {
 
 static JoeAstId parse_expression(Parser *parser, int minimum_precedence);
 static JoeAstId parse_block(Parser *parser);
+static JoeAstId parse_pattern(Parser *parser);
 
 static void parse_type(Parser *parser) {
     if (match(parser, JOE_TOK_AMP)) {
@@ -161,6 +162,56 @@ static void parse_parameter_list(Parser *parser, JoeAstId owner) {
         }
     }
     expect(parser, JOE_TOK_RPAREN, "expected ')' after parameters");
+}
+
+static JoeAstId parse_pattern(Parser *parser) {
+    const JoeToken *start = peek(parser);
+    JoeAstId pattern = node(parser, JOE_AST_PATTERN, start->span);
+    if (match(parser, JOE_TOK_LPAREN)) {
+        while (!check(parser, JOE_TOK_RPAREN) && !at_end(parser)) {
+            child(parser, pattern, parse_pattern(parser));
+            if (!match(parser, JOE_TOK_COMMA)) {
+                break;
+            }
+        }
+        expect(parser, JOE_TOK_RPAREN, "expected ')' after tuple pattern");
+    } else if (match(parser, JOE_TOK_LBRACE)) {
+        while (!check(parser, JOE_TOK_RBRACE) && !at_end(parser)) {
+            child(parser, pattern, parse_pattern(parser));
+            if (match(parser, JOE_TOK_COLON)) {
+                child(parser, pattern, parse_pattern(parser));
+            }
+            if (!match(parser, JOE_TOK_COMMA)) {
+                break;
+            }
+        }
+        expect(parser, JOE_TOK_RBRACE, "expected '}' after record pattern");
+    } else if (match(parser, JOE_TOK_IDENTIFIER) ||
+               match(parser, JOE_TOK_INTEGER) ||
+               match(parser, JOE_TOK_STRING) ||
+               match(parser, JOE_TOK_CHAR) ||
+               match(parser, JOE_TOK_TRUE) ||
+               match(parser, JOE_TOK_FALSE)) {
+        parser->ast->nodes[pattern - 1].token_kind = start->kind;
+        while (match(parser, JOE_TOK_DOT)) {
+            expect(parser, JOE_TOK_IDENTIFIER, "expected path pattern segment");
+        }
+        if (match(parser, JOE_TOK_LPAREN)) {
+            while (!check(parser, JOE_TOK_RPAREN) && !at_end(parser)) {
+                child(parser, pattern, parse_pattern(parser));
+                if (!match(parser, JOE_TOK_COMMA)) {
+                    break;
+                }
+            }
+            expect(parser, JOE_TOK_RPAREN, "expected ')' after pattern");
+        }
+    } else {
+        error_current(parser, "JOE2010", "expected a match pattern");
+        if (!at_end(parser)) {
+            advance(parser);
+        }
+    }
+    return pattern;
 }
 
 static JoeAstId parse_primary(Parser *parser) {
@@ -255,9 +306,14 @@ static JoeAstId parse_primary(Parser *parser) {
         parser->suppress_constructor = previous_suppress;
         expect(parser, JOE_TOK_LBRACE, "expected '{' after match expression");
         while (!check(parser, JOE_TOK_RBRACE) && !at_end(parser)) {
-            JoeAstId arm = node(parser, JOE_AST_MATCH_ARM, peek(parser)->span);
-            while (!check(parser, JOE_TOK_FAT_ARROW) && !at_end(parser)) {
-                advance(parser);
+            const JoeToken *arm_start = peek(parser);
+            JoeAstId arm = node(parser, JOE_AST_MATCH_ARM, arm_start->span);
+            child(parser, arm, parse_pattern(parser));
+            if (match(parser, JOE_TOK_IF)) {
+                JoeAstId guard = node(parser, JOE_AST_MATCH_GUARD,
+                                      previous(parser)->span);
+                child(parser, guard, parse_expression(parser, 0));
+                child(parser, arm, guard);
             }
             expect(parser, JOE_TOK_FAT_ARROW, "expected '=>' in match arm");
             child(parser, arm, parse_expression(parser, 0));
@@ -396,9 +452,29 @@ static JoeAstId parse_block(Parser *parser) {
                 !check(parser, JOE_TOK_RBRACE)) {
                 child(parser, statement, parse_expression(parser, 0));
             }
-        } else if (match(parser, JOE_TOK_BREAK) ||
-                   match(parser, JOE_TOK_CONTINUE)) {
-            statement = node(parser, JOE_AST_EXPR_STMT, previous(parser)->span);
+        } else if (match(parser, JOE_TOK_BREAK)) {
+            statement = node(parser, JOE_AST_BREAK, previous(parser)->span);
+        } else if (match(parser, JOE_TOK_CONTINUE)) {
+            statement = node(parser, JOE_AST_CONTINUE, previous(parser)->span);
+        } else if (match(parser, JOE_TOK_WHILE)) {
+            const JoeToken *while_start = previous(parser);
+            statement = node(parser, JOE_AST_WHILE, while_start->span);
+            child(parser, statement, parse_expression(parser, 0));
+            child(parser, statement, parse_block(parser));
+        } else if (match(parser, JOE_TOK_FOR)) {
+            const JoeToken *for_start = previous(parser);
+            statement = node(parser, JOE_AST_FOR, for_start->span);
+            child(parser, statement, parse_pattern(parser));
+            expect(parser, JOE_TOK_IN, "expected 'in' in for loop");
+            bool previous_suppress = parser->suppress_constructor;
+            parser->suppress_constructor = true;
+            child(parser, statement, parse_expression(parser, 0));
+            parser->suppress_constructor = previous_suppress;
+            child(parser, statement, parse_block(parser));
+        } else if (match(parser, JOE_TOK_UNSAFE)) {
+            const JoeToken *unsafe_start = previous(parser);
+            statement = node(parser, JOE_AST_UNSAFE, unsafe_start->span);
+            child(parser, statement, parse_block(parser));
         } else {
             statement = node(parser, JOE_AST_EXPR_STMT, peek(parser)->span);
             child(parser, statement, parse_expression(parser, 0));
@@ -601,6 +677,15 @@ bool joe_parse(const JoeSource *source, const JoeTokenArray *tokens,
             declaration = parse_const(&parser);
         } else if (match(&parser, JOE_TOK_TYPE)) {
             declaration = parse_type_alias(&parser);
+        } else if (match(&parser, JOE_TOK_UNSAFE)) {
+            const JoeToken *start = previous(&parser);
+            if (match(&parser, JOE_TOK_FN)) {
+                declaration = node(&parser, JOE_AST_UNSAFE, start->span);
+                child(&parser, declaration, parse_function(&parser));
+            } else {
+                error_current(&parser, "JOE2011",
+                              "expected 'fn' after top-level unsafe");
+            }
         } else if (match(&parser, JOE_TOK_FN)) {
             declaration = parse_function(&parser);
         } else {

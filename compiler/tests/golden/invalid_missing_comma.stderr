@@ -1,0 +1,1 @@
+compiler/tests/fixtures/invalid_missing_comma.joe:5:5: error[JOE2003]: expected ',' between struct fields

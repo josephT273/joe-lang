@@ -60,3 +60,60 @@ void joe_diagnostics_print(const JoeSource *source,
         printf("%s: error[JOE0000]: too many diagnostics\n", source->name);
     }
 }
+
+static const char *severity_name(JoeDiagnosticSeverity severity) {
+    return severity == JOE_DIAG_ERROR ? "error" :
+        severity == JOE_DIAG_WARNING ? "warning" : "note";
+}
+
+static void print_json_string(const char *text) {
+    putchar('"');
+    for (const char *cursor = text; *cursor != '\0'; ++cursor) {
+        if (*cursor == '"' || *cursor == '\\') {
+            putchar('\\');
+        }
+        if (*cursor == '\n') {
+            fputs("\\n", stdout);
+        } else if (*cursor == '\r') {
+            fputs("\\r", stdout);
+        } else if (*cursor == '\t') {
+            fputs("\\t", stdout);
+        } else {
+            putchar(*cursor);
+        }
+    }
+    putchar('"');
+}
+
+void joe_diagnostics_print_json(const JoeSource *source,
+                                const JoeDiagnosticBag *bag) {
+    putchar('[');
+    for (size_t i = 0; i < bag->count; ++i) {
+        const JoeDiagnostic *d = &bag->items[i];
+        if (i != 0) {
+            putchar(',');
+        }
+        printf("{\"file\":");
+        print_json_string(source->name);
+        printf(",\"line\":%zu,\"column\":%zu,\"severity\":",
+               joe_source_line(source, d->span.start),
+               joe_source_column(source, d->span.start));
+        print_json_string(severity_name(d->severity));
+        printf(",\"code\":");
+        print_json_string(d->code);
+        printf(",\"message\":");
+        print_json_string(d->message);
+        printf(",\"start\":%zu,\"end\":%zu}", d->span.start, d->span.end);
+    }
+    if (bag->overflowed) {
+        if (bag->count != 0) {
+            putchar(',');
+        }
+        printf("{\"file\":");
+        print_json_string(source->name);
+        printf(",\"line\":1,\"column\":1,\"severity\":\"error\","
+               "\"code\":\"JOE0000\",\"message\":\"too many diagnostics\","
+               "\"start\":0,\"end\":0}");
+    }
+    puts("]");
+}

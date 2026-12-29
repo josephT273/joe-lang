@@ -23,7 +23,7 @@ static const struct {
     {"if", JOE_TOK_IF}, {"else", JOE_TOK_ELSE}, {"match", JOE_TOK_MATCH},
     {"for", JOE_TOK_FOR}, {"while", JOE_TOK_WHILE},
     {"break", JOE_TOK_BREAK}, {"continue", JOE_TOK_CONTINUE},
-    {"unsafe", JOE_TOK_UNSAFE}, {"true", JOE_TOK_TRUE},
+    {"unsafe", JOE_TOK_UNSAFE}, {"in", JOE_TOK_IN}, {"true", JOE_TOK_TRUE},
     {"false", JOE_TOK_FALSE}
 };
 
@@ -90,11 +90,38 @@ static void lex_identifier(Lexer *lexer, size_t start) {
 }
 
 static void lex_number(Lexer *lexer, size_t start) {
-    while (isdigit((unsigned char)peek(lexer)) != 0) {
-        advance(lexer);
+    int base = 10;
+    if (lexer->source->text[start] == '0' &&
+        (peek(lexer) == 'x' || peek(lexer) == 'X' ||
+         peek(lexer) == 'b' || peek(lexer) == 'B' ||
+         peek(lexer) == 'o' || peek(lexer) == 'O')) {
+        char prefix = advance(lexer);
+        base = prefix == 'x' || prefix == 'X' ? 16 :
+            prefix == 'b' || prefix == 'B' ? 2 : 8;
+    }
+    bool has_digit = base == 10;
+    while (!at_end(lexer)) {
+        char c = peek(lexer);
+        bool valid = base == 10 ? isdigit((unsigned char)c) != 0 :
+            base == 16 ? isxdigit((unsigned char)c) != 0 :
+            base == 8 ? (c >= '0' && c <= '7') :
+            (c == '0' || c == '1');
+        if (valid) {
+            has_digit = true;
+            advance(lexer);
+        } else if (c == '_') {
+            advance(lexer);
+        } else {
+            break;
+        }
+    }
+    if (!has_digit) {
+        joe_diagnostics_add(lexer->diagnostics, JOE_DIAG_ERROR, "JOE1003",
+                            joe_span(start, lexer->current),
+                            "numeric literal has no digits");
     }
     JoeTokenKind kind = JOE_TOK_INTEGER;
-    if (peek(lexer) == '.' &&
+    if (base == 10 && peek(lexer) == '.' &&
         isdigit((unsigned char)peek_next(lexer)) != 0) {
         kind = JOE_TOK_FLOAT;
         advance(lexer);
@@ -102,7 +129,17 @@ static void lex_number(Lexer *lexer, size_t start) {
             advance(lexer);
         }
     }
+    if (is_ident_start(peek(lexer))) {
+        while (is_ident_part(peek(lexer)) || peek(lexer) == '_') {
+            advance(lexer);
+        }
+    }
     add_token(lexer, kind, start);
+}
+
+static bool valid_escape(char c) {
+    return c == 'n' || c == 'r' || c == 't' || c == '0' ||
+        c == '\\' || c == '"' || c == '\'' || c == '{' || c == '}';
 }
 
 static void lex_quoted(Lexer *lexer, size_t start, char quote,
@@ -114,7 +151,12 @@ static void lex_quoted(Lexer *lexer, size_t start, char quote,
             if (at_end(lexer)) {
                 break;
             }
-            advance(lexer);
+            char escaped = advance(lexer);
+            if (!valid_escape(escaped)) {
+                joe_diagnostics_add(lexer->diagnostics, JOE_DIAG_ERROR, "JOE1004",
+                                    joe_span(lexer->current - 2, lexer->current),
+                                    "unknown escape sequence");
+            }
         } else if (c == quote) {
             closed = true;
             break;
@@ -130,6 +172,57 @@ static void lex_quoted(Lexer *lexer, size_t start, char quote,
     } else {
         add_token(lexer, kind, start);
     }
+}
+
+static bool valid_utf8(const JoeSource *source, JoeDiagnosticBag *diagnostics) {
+    size_t i = 0;
+    bool valid = true;
+    while (i < source->length) {
+        unsigned char c = (unsigned char)source->text[i];
+        size_t width = 0;
+        unsigned int minimum = 0;
+        if (c <= 0x7f) {
+            width = 1;
+        } else if (c >= 0xc2 && c <= 0xdf) {
+            width = 2;
+            minimum = 0x80;
+        } else if (c >= 0xe0 && c <= 0xef) {
+            width = 3;
+            minimum = 0x800;
+        } else if (c >= 0xf0 && c <= 0xf4) {
+            width = 4;
+            minimum = 0x10000;
+        } else {
+            joe_diagnostics_add(diagnostics, JOE_DIAG_ERROR, "JOE1005",
+                                joe_span(i, i + 1), "invalid UTF-8 sequence");
+            valid = false;
+            ++i;
+            continue;
+        }
+        unsigned int codepoint = c & ((1u << (8 - width - 1)) - 1u);
+        for (size_t j = 1; j < width; ++j) {
+            if (i + j >= source->length ||
+                ((unsigned char)source->text[i + j] & 0xc0) != 0x80) {
+                joe_diagnostics_add(diagnostics, JOE_DIAG_ERROR, "JOE1005",
+                                    joe_span(i, i + j + 1),
+                                    "invalid UTF-8 sequence");
+                valid = false;
+                width = j;
+                break;
+            }
+            codepoint = (codepoint << 6) |
+                ((unsigned char)source->text[i + j] & 0x3f);
+        }
+        if (width > 1 && (codepoint < minimum || codepoint > 0x10ffff ||
+                          (codepoint >= 0xd800 && codepoint <= 0xdfff))) {
+            joe_diagnostics_add(diagnostics, JOE_DIAG_ERROR, "JOE1005",
+                                joe_span(i, i + width),
+                                "invalid UTF-8 code point");
+            valid = false;
+        }
+        i += width;
+    }
+    return valid;
 }
 
 static void skip_comment(Lexer *lexer) {
@@ -169,6 +262,7 @@ bool joe_lex(const JoeSource *source, JoeTokenArray *tokens,
     tokens->items = NULL;
     tokens->count = 0;
     tokens->capacity = 0;
+    (void)valid_utf8(source, diagnostics);
     Lexer lexer = {source, tokens, diagnostics, 0};
     while (!at_end(&lexer)) {
         while (isspace((unsigned char)peek(&lexer)) != 0) {

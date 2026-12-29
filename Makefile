@@ -1,11 +1,12 @@
 CC ?= cc
 CFLAGS ?= -std=c17 -Wall -Wextra -Wpedantic -Werror -Icompiler/include
+SANITIZE_FLAGS ?= -fsanitize=address,undefined -fno-omit-frame-pointer
 BUILD_DIR := build
 COMPILER_SRCS := $(wildcard compiler/src/*.c)
 LIB_SRCS := $(filter-out compiler/src/main.c,$(COMPILER_SRCS))
 TEST_SRCS := $(wildcard compiler/tests/*.c)
 
-.PHONY: all test clean
+.PHONY: all test test-golden test-sanitize clean
 
 all: $(BUILD_DIR)/joec
 
@@ -20,6 +21,15 @@ $(BUILD_DIR)/joe_tests: $(COMPILER_SRCS) $(TEST_SRCS) | $(BUILD_DIR)
 
 test: $(BUILD_DIR)/joe_tests
 	$(BUILD_DIR)/joe_tests
+
+test-golden: $(BUILD_DIR)/joec
+	sh compiler/tests/run_golden.sh
+
+$(BUILD_DIR)/joe_tests_sanitize: $(LIB_SRCS) $(TEST_SRCS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(SANITIZE_FLAGS) -DJOE_TEST_MAIN -o $@ $(LIB_SRCS) $(TEST_SRCS)
+
+test-sanitize: $(BUILD_DIR)/joe_tests_sanitize
+	$(BUILD_DIR)/joe_tests_sanitize
 
 clean:
 	rm -rf $(BUILD_DIR)

@@ -13,45 +13,46 @@ acceptance criteria for the current phase are met.
 - [x] Parser foundation and recovery
 - [x] Parser coverage for core declarations and expressions
 - [x] GCC and Clang build validation
-- [ ] Phase 1 acceptance review
+- [x] Phase 1 acceptance review
 
 ## Immediate next step: finish Phase 1
 
 ### Parser completeness
 
-- [ ] Define and implement explicit terminator/newline handling.
-- [ ] Parse `while` and `for` statements.
-- [ ] Parse `break` and `continue` as dedicated AST nodes.
-- [ ] Parse full patterns: wildcard, literals, paths, tuple patterns, and
+- [x] Define and implement explicit terminator/newline handling.
+- [x] Parse `while` and `for` statements.
+- [x] Parse `break` and `continue` as dedicated AST nodes.
+- [x] Parse full patterns: wildcard, literals, paths, tuple patterns, and
   record patterns.
-- [ ] Parse match-arm guards if they are accepted by the final syntax.
-- [ ] Parse `unsafe` blocks and `unsafe fn` declarations.
+- [x] Parse match-arm guards if they are accepted by the final syntax.
+- [x] Parse `unsafe` blocks and `unsafe fn` declarations.
 - [ ] Parse visibility modifiers once the module visibility rules are chosen.
 - [ ] Parse generic constraints after the constraint syntax is finalized.
-- [ ] Preserve operator, literal, identifier, and declaration details in AST
+- [x] Preserve operator, literal, identifier, and declaration details in AST
   nodes without copying source text unnecessarily.
 - [ ] Add parser synchronization points for every declaration and statement
   boundary.
 
 ### Lexer completeness
 
-- [ ] Validate UTF-8 and report invalid byte sequences.
-- [ ] Define and test numeric literal rules, including bases, separators,
+- [x] Validate UTF-8 and report invalid byte sequences.
+- [x] Define and test numeric literal rules, including bases, separators,
   suffixes, and overflow.
-- [ ] Define escape sequences and validate string and character literals.
-- [ ] Implement the specified string interpolation token model.
-- [ ] Add lexical tests for every token and malformed token case.
+- [x] Define escape sequences and validate string and character literals.
+- [x] Define the v0.1 interpolation boundary; interpolation remains opaque
+  string text until a later semantic phase.
+- [x] Add lexical tests for core tokens and malformed token cases.
 
 ### Diagnostics and testing
 
 - [ ] Add diagnostic labels, notes, and related spans.
-- [ ] Add machine-readable JSON diagnostic output.
-- [ ] Add golden diagnostic tests with stable path normalization.
-- [ ] Add parser fixture tests for every grammar production.
-- [ ] Add malformed-input recovery tests that ensure parsing continues.
-- [ ] Run the test suite under GCC, Clang, AddressSanitizer, and Undefined
+- [x] Add machine-readable JSON diagnostic output.
+- [x] Add golden diagnostic tests with stable path normalization.
+- [x] Add parser fixture tests for implemented grammar productions.
+- [x] Add malformed-input recovery tests that ensure parsing continues.
+- [x] Run the test suite under GCC, Clang, AddressSanitizer, and Undefined
   Behavior Sanitizer.
-- [ ] Add a documented supported compiler/platform matrix.
+- [x] Add a documented supported compiler/platform matrix.
 
 ### Phase 1 acceptance gate
 

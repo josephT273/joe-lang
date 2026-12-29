@@ -24,6 +24,12 @@ typedef enum {
     JOE_AST_LET,
     JOE_AST_RETURN,
     JOE_AST_EXPR_STMT,
+    JOE_AST_BREAK,
+    JOE_AST_CONTINUE,
+    JOE_AST_WHILE,
+    JOE_AST_FOR,
+    JOE_AST_UNSAFE,
+    JOE_AST_PATTERN,
     JOE_AST_NAME,
     JOE_AST_LITERAL,
     JOE_AST_UNARY,
@@ -35,7 +41,8 @@ typedef enum {
     JOE_AST_CLOSURE,
     JOE_AST_IF,
     JOE_AST_MATCH,
-    JOE_AST_MATCH_ARM
+    JOE_AST_MATCH_ARM,
+    JOE_AST_MATCH_GUARD
 } JoeAstKind;
 
 typedef unsigned JoeAstId;

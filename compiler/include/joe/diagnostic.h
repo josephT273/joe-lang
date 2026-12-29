@@ -32,5 +32,7 @@ void joe_diagnostics_add(JoeDiagnosticBag *bag, JoeDiagnosticSeverity severity,
 size_t joe_source_line(const JoeSource *source, size_t offset);
 size_t joe_source_column(const JoeSource *source, size_t offset);
 void joe_diagnostics_print(const JoeSource *source, const JoeDiagnosticBag *bag);
+void joe_diagnostics_print_json(const JoeSource *source,
+                                const JoeDiagnosticBag *bag);
 
 #endif
