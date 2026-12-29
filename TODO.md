@@ -98,7 +98,18 @@ Begin only after the Phase 1 acceptance gate.
 - [ ] Add end-to-end executable tests.
 - [ ] Capture target, compiler version, command line, stderr, and exit status.
 
-## Phase 4 and later
+## Phase 4: memory safety — in progress
+
+- [x] Enforce immutable-by-default local bindings.
+- [x] Reject use of a moved non-`Copy` local value.
+- [ ] Track moves through fields and aggregate paths.
+- [ ] Implement shared and mutable borrows.
+- [ ] Validate lifetimes and reference escape.
+- [ ] Add deterministic drop tracking.
+- [ ] Define safe concurrency traits and data-race checks.
+- [ ] Audit and expand unsafe boundaries.
+
+## Later phases
 
 - [ ] Ownership, moves, borrowing, lifetimes, drops, and unsafe boundaries.
 - [ ] Bounds checks and safe collection access.

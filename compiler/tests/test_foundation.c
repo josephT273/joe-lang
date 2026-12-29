@@ -379,6 +379,31 @@ static void test_sema_enforces_mutable_bindings(void) {
     joe_tokens_free(&tokens);
 }
 
+static void test_sema_rejects_use_after_move(void) {
+    JoeSource input = source(
+        "module ownership\n"
+        "fn main() -> String {\n"
+        "    let first: String = \"joe\"\n"
+        "    let second: String = first\n"
+        "    return first\n"
+        "}\n");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    JoeAst ast;
+    joe_ast_init(&ast);
+    assert(joe_lex(&input, &tokens, &diagnostics));
+    assert(joe_parse(&input, &tokens, &ast, &diagnostics));
+    assert(!joe_check(&input, &ast, &diagnostics));
+    bool found_move_error = false;
+    for (size_t i = 0; i < diagnostics.count; ++i) {
+        found_move_error |= strcmp(diagnostics.items[i].code, "JOE5001") == 0;
+    }
+    assert(found_move_error);
+    joe_ast_free(&ast);
+    joe_tokens_free(&tokens);
+}
+
 #ifdef JOE_TEST_MAIN
 int main(void) {
     test_lexer_keywords_and_comments();
@@ -399,6 +424,7 @@ int main(void) {
     test_sema_checks_single_file_imports();
     test_ir_rejects_control_outside_loop();
     test_sema_enforces_mutable_bindings();
+    test_sema_rejects_use_after_move();
     puts("joe foundation tests: ok");
     return 0;
 }

@@ -30,6 +30,7 @@ typedef struct {
     JoeAstId declaration;
     unsigned depth;
     bool mutable_binding;
+    bool moved;
 } Symbol;
 
 #define MAX_SYMBOLS 512
@@ -140,6 +141,12 @@ static bool is_numeric(Type type) {
     return type.kind == TYPE_INT || type.kind == TYPE_FLOAT;
 }
 
+static bool is_copy_type(Type type) {
+    return type.kind == TYPE_BOOL || type.kind == TYPE_CHAR ||
+        type.kind == TYPE_INT || type.kind == TYPE_FLOAT ||
+        type.kind == TYPE_FUNCTION;
+}
+
 static Type record_type(Checker *checker, JoeAstId id, Type type) {
     checker->ast->nodes[id - 1].inferred_type = (JoeTypeKind)type.kind;
     return type;
@@ -226,7 +233,7 @@ static void declare(Checker *checker, JoeSpan name, Type type,
         return;
     }
     checker->symbols[checker->symbol_count++] =
-        (Symbol){name, type, declaration, checker->depth, mutable_binding};
+        (Symbol){name, type, declaration, checker->depth, mutable_binding, false};
 }
 
 static void enter_scope(Checker *checker) {
@@ -336,6 +343,11 @@ static Type check_expression(Checker *checker, JoeAstId id) {
         Symbol *symbol = lookup(checker, node->span);
         if (symbol == NULL) {
             error_at(checker, node->span, "JOE3002", "unresolved name");
+            return type_error();
+        }
+        if (symbol->moved) {
+            error_at(checker, node->span, "JOE5001",
+                     "use of moved value");
             return type_error();
         }
         return record_type(checker, id, symbol->type);
@@ -530,6 +542,16 @@ static void check_statement(Checker *checker, JoeAstId id) {
             !type_equal(checker, declared, actual)) {
             error_at(checker, node->type_span, "JOE3014",
                      "initializer type does not match binding type");
+        }
+        JoeAstId initializer_node = initializer;
+        if (initializer_node != JOE_AST_NONE &&
+            checker->ast->nodes[initializer_node - 1].kind == JOE_AST_NAME) {
+            Symbol *source = lookup(checker,
+                                    checker->ast->nodes[initializer_node - 1]
+                                        .span);
+            if (source != NULL && !is_copy_type(source->type)) {
+                source->moved = true;
+            }
         }
         declare(checker, node->name_span,
                 span_valid(node->type_span) ? declared : actual, id,

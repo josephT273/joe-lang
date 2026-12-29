@@ -22,6 +22,11 @@ The current checker implements the first related invariant: local bindings are
 immutable by default and mutation requires `let mut`. Full move tracking,
 borrowing, and lifetime validation are later compiler phases.
 
+The initial move checker now also rejects use of a non-`Copy` local after it is
+moved into another binding. This is deliberately limited to local move paths;
+struct field moves, partial moves, borrows, and lifetime regions are not yet
+implemented.
+
 ## Borrowing
 
 `&T` is a shared borrow and `&mut T` is an exclusive mutable borrow.
