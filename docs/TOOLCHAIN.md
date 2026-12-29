@@ -55,6 +55,6 @@ semantics.
 `make lsp` builds `build/joe-lsp`. The server currently provides diagnostics,
 completion, hover, go to definition, and document symbols over standard LSP
 JSON-RPC. `editors/vscode` contains a client extension, Joe syntax grammar,
-language configuration, and the Joe logo. Set `joe.lspPath` to the absolute
-path of `build/joe-lsp` when launching the extension from VS Code.
+language configuration, and the Joe logo. The VS Code client automatically
+uses `<workspace>/build/joe-lsp`; `joe.lspPath` overrides that location.
 
