@@ -45,13 +45,49 @@
         "path": "./syntaxes/joe.tmLanguage.json"
       }
     ],
+    "commands": [
+      {
+        "command": "joe.build",
+        "title": "Joe: Build Current File"
+      },
+      {
+        "command": "joe.run",
+        "title": "Joe: Run Current File"
+      },
+      {
+        "command": "joe.debug",
+        "title": "Joe: Debug Current File"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "joe.build",
+        "key": "ctrl+shift+b",
+        "when": "editorLangId == joe"
+      },
+      {
+        "command": "joe.run",
+        "key": "f6",
+        "when": "editorLangId == joe"
+      },
+      {
+        "command": "joe.debug",
+        "key": "f5",
+        "when": "editorLangId == joe"
+      }
+    ],
     "configuration": {
       "title": "Joe",
       "properties": {
         "joe.lspPath": {
           "type": "string",
-          "default": "joe-lsp",
+          "default": "",
           "description": "Path to the Joe language server executable."
+        },
+        "joe.compilerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to joec. Defaults to <workspace>/build/joec."
         }
       }
     }

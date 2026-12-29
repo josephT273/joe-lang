@@ -23,4 +23,11 @@
 
 The extension provides `.joe` file association, syntax coloring, bracket
 handling, diagnostics, completion, hover, go to definition, and document
-symbols through the Joe LSP server.
+symbols through the Joe LSP server. It also adds:
+
+- `Joe: Build Current File` (`Ctrl+Shift+B`);
+- `Joe: Run Current File` (`F6`);
+- `Joe: Debug Current File` (`F5`, using GDB in the integrated terminal).
+
+The build command uses `build/joec` by default. Set `joe.compilerPath` to
+override it.

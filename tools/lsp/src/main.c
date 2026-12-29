@@ -397,8 +397,10 @@ static void handle_message(const char *message) {
         char response[1024];
         (void)snprintf(response, sizeof(response),
                        "{\"jsonrpc\":\"2.0\",\"id\":%d,\"result\":"
-                       "{\"capabilities\":{\"textDocumentSync\":1,"
-                       "\"completionProvider\":{},\"hoverProvider\":true,"
+                       "{\"capabilities\":{\"textDocumentSync\":{\"openClose\":true,"
+                       "\"change\":1},"
+                       "\"completionProvider\":{\"triggerCharacters\":[\".\",\":\"]},"
+                       "\"hoverProvider\":true,"
                        "\"definitionProvider\":true,"
                        "\"documentSymbolProvider\":true}}}", id);
         send_message(response);
