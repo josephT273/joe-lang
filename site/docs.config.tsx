@@ -171,7 +171,7 @@ export default defineDocs({
     email: <Mail size={13} />,
   },
 
-  sidebar: { flat: true },
+  sidebar: { enabled: true, flat: true, collapsible: false },
   breadcrumb: { enabled: true },
 
   readingTime: { enabled: true, wordsPerMinute: 220 },
