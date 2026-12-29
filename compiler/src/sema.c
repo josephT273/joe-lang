@@ -84,6 +84,11 @@ static bool source_text_starts_with(const Checker *checker, JoeSpan span,
         memcmp(checker->source->text + span.start, text, length) == 0;
 }
 
+static bool is_builtin_name(const Checker *checker, JoeSpan span,
+                            const char *name) {
+    return source_text_is(checker, span, name);
+}
+
 static void error_at(Checker *checker, JoeSpan span, const char *code,
                      const char *message) {
     joe_diagnostics_add(checker->diagnostics, JOE_DIAG_ERROR, code, span,
@@ -283,6 +288,12 @@ static JoeAstId next_child(const Checker *checker, JoeAstId id) {
 static Type check_call(Checker *checker, JoeAstId id) {
     JoeAstId callee = first_child(checker, id);
     Type callee_type = check_expression(checker, callee);
+    bool builtin_println = callee != JOE_AST_NONE &&
+        is_builtin_name(checker, checker->ast->nodes[callee - 1].span,
+                        "println");
+    bool builtin_print = callee != JOE_AST_NONE &&
+        is_builtin_name(checker, checker->ast->nodes[callee - 1].span,
+                        "print");
     Symbol *function = NULL;
     if (callee != JOE_AST_NONE &&
         checker->ast->nodes[callee - 1].kind == JOE_AST_NAME) {
@@ -319,6 +330,20 @@ static Type check_call(Checker *checker, JoeAstId id) {
         }
         ++argument_count;
     }
+    if (builtin_println || builtin_print) {
+        if (argument_count != 1) {
+            error_at(checker, checker->ast->nodes[id - 1].span, "JOE3004",
+                     "print functions require exactly one argument");
+        }
+        JoeAstId argument = next_child(checker, callee);
+        if (argument != JOE_AST_NONE &&
+            literal_type(checker->ast->nodes[argument - 1].token_kind).kind !=
+                TYPE_STRING) {
+            error_at(checker, checker->ast->nodes[argument - 1].span, "JOE3017",
+                     "print functions currently require a String literal");
+        }
+        return (Type){TYPE_UNIT, 0, false, joe_span(0, 0)};
+    }
     if (function != NULL && function->type.kind == TYPE_FUNCTION &&
         (checker->ast->nodes[function->declaration - 1].kind == JOE_AST_FN ||
          checker->ast->nodes[function->declaration - 1].kind == JOE_AST_UNSAFE)) {
@@ -351,6 +376,11 @@ static Type check_expression(Checker *checker, JoeAstId id) {
     const JoeAstNode *node = &checker->ast->nodes[id - 1];
     switch (node->kind) {
     case JOE_AST_NAME: {
+        if (is_builtin_name(checker, node->span, "println") ||
+            is_builtin_name(checker, node->span, "print")) {
+            return record_type(checker, id,
+                               (Type){TYPE_FUNCTION, 0, false, joe_span(0, 0)});
+        }
         Symbol *symbol = lookup(checker, node->span);
         if (symbol == NULL) {
             error_at(checker, node->span, "JOE3002", "unresolved name");

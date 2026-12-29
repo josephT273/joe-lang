@@ -8,11 +8,15 @@ Current capabilities:
 - diagnostics on open/change;
 - keyword and declaration completion;
 - hover information;
+- signature help for `print` and `println`;
 - go to definition;
 - document symbols.
 
 Completion is available automatically after typing and can also be invoked
 with the editor's normal completion shortcut (`Ctrl+Space`).
+
+The completion list includes Joe keywords, primitive types, declarations in the
+current document, and the supported `print`/`println` builtins.
 
 Build it from the repository root:
 

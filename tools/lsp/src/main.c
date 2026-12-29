@@ -212,6 +212,12 @@ static void send_completion(const JoeAst *ast, int id) {
         "let", "mut", "const", "type", "if", "else", "while", "for",
         "in", "match", "return", "break", "continue", "unsafe"
     };
+    static const char *types[] = {
+        "bool", "char", "String", "str", "i8", "i16", "i32", "i64",
+        "i128", "u8", "u16", "u32", "u64", "u128", "f32", "f64",
+        "usize", "isize"
+    };
+    static const char *builtins[] = {"print", "println"};
     char body[32768];
     FILE *stream = fmemopen(body, sizeof(body), "w");
     if (stream == NULL) {
@@ -228,6 +234,27 @@ static void send_completion(const JoeAst *ast, int id) {
         fputs("{\"label\":", stream);
         json_string(stream, keywords[i]);
         fputs(",\"kind\":14}", stream);
+    }
+    for (size_t i = 0; i < sizeof(types) / sizeof(types[0]); ++i) {
+        if (!first) {
+            fputc(',', stream);
+        }
+        first = false;
+        fputs("{\"label\":", stream);
+        json_string(stream, types[i]);
+        fputs(",\"kind\":25}", stream);
+    }
+    for (size_t i = 0; i < sizeof(builtins) / sizeof(builtins[0]); ++i) {
+        if (!first) {
+            fputc(',', stream);
+        }
+        first = false;
+        fputs("{\"label\":", stream);
+        json_string(stream, builtins[i]);
+        fputs(",\"kind\":3,\"detail\":\"Joe standard builtin\","
+              "\"insertText\":", stream);
+        json_string(stream, builtins[i]);
+        fputs("}", stream);
     }
     for (JoeAstId id = 1; id <= ast->count; ++id) {
         JoeAstNode node = ast->nodes[id - 1];
@@ -251,6 +278,20 @@ static void send_completion(const JoeAst *ast, int id) {
     }
     fputs("]}}", stream);
     fclose(stream);
+    send_message(body);
+}
+
+static void send_signature_help(int id) {
+    char body[2048];
+    (void)snprintf(body, sizeof(body),
+        "{\"jsonrpc\":\"2.0\",\"id\":%d,\"result\":{\"signatures\":["
+        "{\"label\":\"println(value: String)\",\"documentation\":"
+        "\"Print a string followed by a newline.\",\"parameters\":["
+        "{\"label\":\"value: String\"}]},"
+        "{\"label\":\"print(value: String)\",\"documentation\":"
+        "\"Print a string without a newline.\",\"parameters\":["
+        "{\"label\":\"value: String\"}]}],\"activeSignature\":0,"
+        "\"activeParameter\":0}}", id);
     send_message(body);
 }
 
@@ -400,6 +441,7 @@ static void handle_message(const char *message) {
                        "{\"capabilities\":{\"textDocumentSync\":{\"openClose\":true,"
                        "\"change\":1},"
                        "\"completionProvider\":{\"triggerCharacters\":[\".\",\":\"]},"
+                       "\"signatureHelpProvider\":{\"triggerCharacters\":[\"(\",\",\"]},"
                        "\"hoverProvider\":true,"
                        "\"definitionProvider\":true,"
                        "\"documentSymbolProvider\":true}}}", id);
@@ -478,6 +520,8 @@ static void handle_message(const char *message) {
         send_completion(&ast, id);
         joe_ast_free(&ast);
         joe_tokens_free(&tokens);
+    } else if (strcmp(method, "textDocument/signatureHelp") == 0) {
+        send_signature_help(id);
     } else if (strcmp(method, "textDocument/hover") == 0) {
         JoeTokenArray tokens;
         JoeAst ast;

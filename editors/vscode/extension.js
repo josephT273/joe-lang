@@ -85,6 +85,25 @@ async function buildCommand() {
   }
 }
 
+async function checkCommand() {
+  const source = currentSource();
+  if (!source) return;
+  output.appendLine(`Checking ${source}`);
+  try {
+    await new Promise((resolve, reject) => {
+      childProcess.execFile(compilerPath(), [source], (error, stdout, stderr) => {
+        if (stdout) output.append(stdout);
+        if (stderr) output.append(stderr);
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+    vscode.window.showInformationMessage("Joe check succeeded.");
+  } catch (error) {
+    vscode.window.showErrorMessage(`Joe check failed: ${error.message}`);
+  }
+}
+
 async function runCommand(debug) {
   const source = currentSource();
   if (!source) return;
@@ -130,6 +149,7 @@ function activate(context) {
   };
   context.subscriptions.push(
     vscode.commands.registerCommand("joe.build", buildCommand),
+    vscode.commands.registerCommand("joe.check", checkCommand),
     vscode.commands.registerCommand("joe.run", () => runCommand(false)),
     vscode.commands.registerCommand("joe.debug", () => runCommand(true))
   );

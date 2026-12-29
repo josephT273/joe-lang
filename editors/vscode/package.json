@@ -51,6 +51,10 @@
         "title": "Joe: Build Current File"
       },
       {
+        "command": "joe.check",
+        "title": "Joe: Check Current File"
+      },
+      {
         "command": "joe.run",
         "title": "Joe: Run Current File"
       },
@@ -63,6 +67,11 @@
       {
         "command": "joe.build",
         "key": "ctrl+shift+b",
+        "when": "editorLangId == joe"
+      },
+      {
+        "command": "joe.check",
+        "key": "ctrl+shift+c",
         "when": "editorLangId == joe"
       },
       {

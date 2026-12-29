@@ -26,6 +26,7 @@ handling, diagnostics, completion, hover, go to definition, and document
 symbols through the Joe LSP server. It also adds:
 
 - `Joe: Build Current File` (`Ctrl+Shift+B`);
+- `Joe: Check Current File` (`Ctrl+Shift+C`);
 - `Joe: Run Current File` (`F6`);
 - `Joe: Debug Current File` (`F5`, using GDB in the integrated terminal).
 

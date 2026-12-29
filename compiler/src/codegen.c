@@ -13,7 +13,7 @@ static void value_name(FILE *output, JoeIrValue value) {
 
 bool joe_codegen_c(const JoeIrModule *module, FILE *output,
                    JoeDiagnosticBag *diagnostics) {
-    fprintf(output, "#include <stdint.h>\n\n");
+    fprintf(output, "#include <stdint.h>\n#include <stdio.h>\n\n");
     for (size_t i = 0; i < module->function_count; ++i) {
         const JoeIrFunction *function = &module->functions[i];
         fprintf(output, "int32_t %s(", function->name);
@@ -126,6 +126,13 @@ bool joe_codegen_c(const JoeIrModule *module, FILE *output,
                 break;
             case JOE_IR_CONTINUE:
                 fputs("    continue;\n", output);
+                break;
+            case JOE_IR_PRINTLN_STRING:
+                if (instruction->immediate != 0) {
+                    fprintf(output, "    puts(%s);\n", instruction->name);
+                } else {
+                    fprintf(output, "    fputs(%s, stdout);\n", instruction->name);
+                }
                 break;
             default:
                 codegen_error(diagnostics, "unknown IR opcode");

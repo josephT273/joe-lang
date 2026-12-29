@@ -100,6 +100,31 @@ static JoeIrValue lower_call(Lowerer *lowerer, const JoeAst *ast, JoeAstId id) {
                  "C backend supports calls to named functions only");
         return JOE_IR_NONE;
     }
+    char callee_name[64];
+    if (!copy_span_text(lowerer->source, ast->nodes[callee - 1].span,
+                        callee_name, sizeof(callee_name))) {
+        return JOE_IR_NONE;
+    }
+    if (strcmp(callee_name, "println") == 0 ||
+        strcmp(callee_name, "print") == 0) {
+        JoeAstId argument = next_child(ast, callee);
+        if (argument == JOE_AST_NONE ||
+            ast->nodes[argument - 1].token_kind != JOE_TOK_STRING ||
+            next_child(ast, argument) != JOE_AST_NONE) {
+            ir_error(lowerer, ast->nodes[id - 1].span, "JOE4007",
+                     "print functions require one string literal in the native backend");
+            return JOE_IR_NONE;
+        }
+        JoeIrInstruction *instruction = add_instruction(
+            lowerer, JOE_IR_PRINTLN_STRING);
+        if (instruction == NULL ||
+            !copy_span_text(lowerer->source, ast->nodes[argument - 1].span,
+                            instruction->name, sizeof(instruction->name))) {
+            return JOE_IR_NONE;
+        }
+        instruction->immediate = strcmp(callee_name, "println") == 0;
+        return JOE_IR_NONE;
+    }
     JoeIrValue args[JOE_IR_MAX_ARGS];
     size_t argument_count = 0;
     for (JoeAstId argument = next_child(ast, callee);
@@ -481,6 +506,7 @@ const char *joe_ir_opcode_name(JoeIrOpcode opcode) {
     case JOE_IR_WHILE_END: return "while.end";
     case JOE_IR_BREAK: return "break";
     case JOE_IR_CONTINUE: return "continue";
+    case JOE_IR_PRINTLN_STRING: return "println.string";
     }
     return "unknown";
 }

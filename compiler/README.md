@@ -48,6 +48,7 @@ Implemented:
   returns, and direct function calls.
 - IR validation for `break` and `continue` loop context;
 - controlled native driver commands: `joec --build` and `joec --run`;
+- native `print` and `println` builtins for string literals;
 - Cargo-style project scaffolding with `joec new <name>` and `joec init`;
 
 Not implemented yet:
