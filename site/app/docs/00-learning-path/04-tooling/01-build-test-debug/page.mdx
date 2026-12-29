@@ -1,0 +1,84 @@
+---
+title: Build, Test, and Debug
+description: Use the Joe compiler, generated C, sanitizers, LSP, and VS Code extension.
+related:
+  - /docs/00-learning-path/01-foundations/03-projects
+  - /docs/00-learning-path/05-capstone/01-web-mini-server
+---
+
+# Build, Test, and Debug
+
+## Build a native executable
+
+```sh
+build/joe --build src/main.joe -o app
+./app
+```
+
+`--run` combines both steps:
+
+```sh
+build/joe --run src/main.joe
+```
+
+## Inspect generated C
+
+```sh
+build/joe --emit-c src/main.joe > generated.c
+cc -std=c17 generated.c -o generated
+```
+
+The intermediate representation is backend-neutral, but C17 is the current
+native backend.
+
+## Test the compiler
+
+```sh
+make test
+make test-golden
+make test-codegen
+make test-driver
+make test-sanitize
+```
+
+Use Clang:
+
+```sh
+CC=clang make clean all test test-golden test-codegen test-driver
+```
+
+## VS Code
+
+Build the LSP:
+
+```sh
+make lsp
+```
+
+Package the extension:
+
+```sh
+cd editors/vscode
+npm install
+npm run package
+```
+
+The extension provides diagnostics, completion, hover, definitions, document
+symbols, signature help, syntax coloring, check, build, run, and GDB terminal
+debug commands.
+
+## Troubleshooting
+
+If completion is missing, confirm that the workspace root is the Joe repository,
+`build/joe-lsp` exists, and the newly built VSIX is installed. Use `Ctrl+Space`
+to request completion explicitly.
+
+<Agent>
+Verification:
+- `make lsp` must produce executable `build/joe-lsp`.
+- `node --check editors/vscode/extension.js` must pass.
+- `npm run package` must produce a VSIX containing `extension.js`,
+  `node_modules/vscode-languageclient`, and the Joe grammar.
+- For a compiler regression, run the smallest relevant test first, then the
+  complete GCC/Clang suite.
+</Agent>

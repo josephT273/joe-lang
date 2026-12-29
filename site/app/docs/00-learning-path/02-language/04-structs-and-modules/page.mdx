@@ -1,0 +1,48 @@
+---
+title: Structs and Modules
+description: Understand Joe's planned nominal types and the current single-file module boundary.
+related:
+  - /docs/00-learning-path/02-language/01-bindings-and-types
+  - /docs/reference/feature-status
+---
+
+# Structs and Modules
+
+Joe's design includes nominal structs:
+
+```text
+struct User {
+    name: String,
+    age: i32,
+}
+```
+
+The parser and semantic checker recognize struct declarations and basic
+constructors. Composite value lowering is not complete in the native backend,
+so this chapter is a language introduction rather than a promise that every
+example builds today.
+
+## Module declarations
+
+Each source file currently needs one module declaration:
+
+```text
+module account
+```
+
+Imports are validated in single-file mode only for `std.*` names:
+
+```text
+import std.io
+```
+
+Project-wide module resolution, visibility modifiers, aliases, and dependency
+packages are planned. Until those land, compile one file directly with
+`build/joe`.
+
+<Agent>
+Do not use a struct example as a native code-generation fixture unless the
+backend support has been updated. The parser/sema acceptance and IR/codegen
+acceptance are separate milestones. Check `docs/reference/feature-status` for
+the current boundary.
+</Agent>
