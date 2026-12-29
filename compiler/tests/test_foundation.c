@@ -94,6 +94,26 @@ static void test_parser_accepts_advanced_declarations_and_expressions(void) {
     joe_tokens_free(&tokens);
 }
 
+static void test_ast_preserves_operator_tokens(void) {
+    JoeSource input = source("module main\nfn main() { let value = 1 + 2 }\n");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    JoeAst ast;
+    joe_ast_init(&ast);
+    assert(joe_lex(&input, &tokens, &diagnostics));
+    assert(joe_parse(&input, &tokens, &ast, &diagnostics));
+    bool found_plus = false;
+    for (size_t i = 0; i < ast.count; ++i) {
+        if (ast.nodes[i].kind == JOE_AST_BINARY) {
+            found_plus = ast.nodes[i].token_kind == JOE_TOK_PLUS;
+        }
+    }
+    assert(found_plus);
+    joe_ast_free(&ast);
+    joe_tokens_free(&tokens);
+}
+
 #ifdef JOE_TEST_MAIN
 int main(void) {
     test_lexer_keywords_and_comments();
@@ -101,6 +121,7 @@ int main(void) {
     test_parser_builds_declaration_tree();
     test_parser_recovers_from_missing_field_comma();
     test_parser_accepts_advanced_declarations_and_expressions();
+    test_ast_preserves_operator_tokens();
     puts("joe foundation tests: ok");
     return 0;
 }
