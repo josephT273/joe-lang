@@ -1,0 +1,5 @@
+module fixtures.invalid
+
+fn broken() {
+    let message: String = "unterminated
+}

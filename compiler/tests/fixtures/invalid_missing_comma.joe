@@ -1,0 +1,6 @@
+module fixtures.invalid
+
+struct Broken {
+    first: i32
+    second: i32,
+}

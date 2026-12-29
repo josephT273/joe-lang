@@ -1,0 +1,27 @@
+module fixtures.advanced
+
+type Number = i32
+const ANSWER: i32 = 42
+
+enum Maybe<T> {
+    None,
+    Some(T),
+    Named { value: T },
+}
+
+interface Display {
+    fn show(value: i32) -> String;
+}
+
+impl Display for Number {
+    fn show(value: i32) -> String {
+        return "number"
+    }
+}
+
+fn main() -> i32 {
+    let make = |value: i32| value + 1
+    let point: Point = Point { x: 1, y: 2 }
+    if true { return make(1) } else { return 0 }
+    match ANSWER { 42 => 1, _ => 0 }
+}

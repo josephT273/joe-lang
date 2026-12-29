@@ -1,0 +1,13 @@
+module fixtures.valid
+
+import std.io
+
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn origin() -> Point {
+    let point: Point = origin()
+    return point
+}
