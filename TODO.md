@@ -95,7 +95,7 @@ Begin only after the Phase 1 acceptance gate.
 - [x] Emit deterministic, readable C17 for the supported IR subset.
 - [x] Invoke GCC or Clang through a controlled compiler-driver API.
 - [x] Implement basic single-file `joec build` and `joec run`.
-- [ ] Add end-to-end executable tests.
+- [x] Add end-to-end executable tests.
 - [ ] Capture target, compiler version, command line, stderr, and exit status.
 
 ## Phase 4: memory safety — in progress
@@ -116,7 +116,7 @@ Begin only after the Phase 1 acceptance gate.
 - [ ] Enums and exhaustive pattern checking.
 - [ ] Interfaces and generic constraints.
 - [ ] Monomorphization and code-size controls.
-- [ ] Formatter, linter, LSP, test runner, and documentation generator.
+- [ ] Formatter, linter, test runner, and documentation generator.
 - [ ] Core standard library and package management.
 - [ ] C interoperability, networking, GUI, WebAssembly, and additional
   backends.
@@ -128,3 +128,13 @@ Begin only after the Phase 1 acceptance gate.
   compatibility, safety, ABI, or implementation complexity.
 - [ ] Keep commits small and phase-specific.
 - [ ] Benchmark before making performance claims.
+
+## Tooling currently in progress
+
+- [x] Build a dependency-light C17 LSP server.
+- [x] Provide diagnostics, completion, hover, definitions, and document
+  symbols through LSP.
+- [x] Provide a VS Code client extension and Joe syntax coloring.
+- [x] Add the Joe language logo and VS Code extension icon.
+- [ ] Add LSP incremental parsing and cancellation.
+- [ ] Add formatter, linting, rename, references, and semantic tokens.

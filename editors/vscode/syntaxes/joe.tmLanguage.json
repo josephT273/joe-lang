@@ -1,0 +1,107 @@
+{
+  "scopeName": "source.joe",
+  "name": "Joe",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#types"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "match": "\\b(fn|struct|enum|interface|impl|const|type)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "storage.type.joe"
+        },
+        "2": {
+          "name": "entity.name.function.joe"
+        }
+      }
+    },
+    {
+      "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b",
+      "name": "variable.other.joe"
+    },
+    {
+      "match": "->|=>|==|!=|<=|>=|&&|\\|\\||[+*/%!=<>:&|-]",
+      "name": "keyword.operator.joe"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "match": "//.*$",
+          "name": "comment.line.double-slash.joe"
+        },
+        {
+          "begin": "/\\*",
+          "end": "\\*/",
+          "name": "comment.block.joe"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "begin": "\"",
+          "end": "\"",
+          "name": "string.quoted.double.joe",
+          "patterns": [
+            {
+              "match": "\\\\.",
+              "name": "constant.character.escape.joe"
+            },
+            {
+              "match": "\\{[^}]*\\}",
+              "name": "meta.interpolation.joe"
+            }
+          ]
+        },
+        {
+          "begin": "'",
+          "end": "'",
+          "name": "string.quoted.single.joe"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\b(module|import|as|fn|struct|enum|interface|impl|const|type|let|mut|return|if|else|match|for|in|while|break|continue|unsafe)\\b",
+          "name": "keyword.control.joe"
+        },
+        {
+          "match": "\\b(true|false)\\b",
+          "name": "constant.language.joe"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "match": "\\b(bool|char|String|str|i8|i16|i32|i64|i128|u8|u16|u32|u64|u128|f32|f64|usize|isize)\\b",
+          "name": "storage.type.joe"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "match": "\\b(0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*)\\b",
+          "name": "constant.numeric.joe"
+        }
+      ]
+    }
+  }
+}

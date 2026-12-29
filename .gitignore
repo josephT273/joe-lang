@@ -4,3 +4,5 @@
 core
 core.*
 .vscode/
+editors/vscode/node_modules/
+*.vsix

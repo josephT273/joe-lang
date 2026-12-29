@@ -1,0 +1,65 @@
+{
+  "name": "joe-language",
+  "displayName": "Joe Language",
+  "description": "Language support for the Joe programming language.",
+  "version": "0.1.0",
+  "publisher": "joe-language",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joe-language/joe"
+  },
+  "main": "./extension.js",
+  "icon": "media/joe-icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:joe"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "joe",
+        "aliases": [
+          "Joe",
+          "joe"
+        ],
+        "extensions": [
+          ".joe"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./media/joe-icon.png",
+          "dark": "./media/joe-icon.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "joe",
+        "scopeName": "source.joe",
+        "path": "./syntaxes/joe.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Joe",
+      "properties": {
+        "joe.lspPath": {
+          "type": "string",
+          "default": "joe-lsp",
+          "description": "Path to the Joe language server executable."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "scripts": {
+    "package": "npx --yes @vscode/vsce package"
+  }
+}

@@ -41,6 +41,8 @@ Implemented:
 - immutable-by-default local bindings with `let mut` assignment validation;
 - initial local move checking for non-`Copy` values;
 - conservative shared/mutable borrow checks for local bindings;
+- a C17 LSP server is available under `tools/lsp`, with a VS Code client under
+  `editors/vscode`;
 - initial backend-independent IR and `joec --emit-c` C17 generation for integer
   arithmetic, comparisons, conditionals, `while` loops, locals, parameters,
   returns, and direct function calls.

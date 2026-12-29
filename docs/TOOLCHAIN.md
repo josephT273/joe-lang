@@ -50,3 +50,11 @@ VS Code, Zed, Helix, and Neovim can consume the LSP and syntax grammars.
 Editor-specific extensions must remain thin and must not contain language
 semantics.
 
+## Current LSP and VS Code support
+
+`make lsp` builds `build/joe-lsp`. The server currently provides diagnostics,
+completion, hover, go to definition, and document symbols over standard LSP
+JSON-RPC. `editors/vscode` contains a client extension, Joe syntax grammar,
+language configuration, and the Joe logo. Set `joe.lspPath` to the absolute
+path of `build/joe-lsp` when launching the extension from VS Code.
+
