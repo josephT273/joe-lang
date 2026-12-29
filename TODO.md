@@ -76,6 +76,7 @@ Begin only after the Phase 1 acceptance gate.
 - [x] Implement name resolution for local expressions and declarations.
 - [x] Implement initial type checking for literals, operators, calls, and
   returns.
+- [x] Check function argument types and basic struct constructors.
 - [x] Implement local type inference for `let` bindings.
 - [x] Add initial `if`, `while`, and `for` type checking.
 - [ ] Specify and test integer overflow behavior.

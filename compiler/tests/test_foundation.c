@@ -251,6 +251,28 @@ static void test_sema_requires_one_module(void) {
     joe_tokens_free(&tokens);
 }
 
+static void test_sema_checks_struct_constructors(void) {
+    JoeSource input = source(
+        "module records\n"
+        "struct Point { x: i32, y: bool }\n"
+        "fn main() -> Point { return Point { x: true, y: 1 } }\n");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    JoeAst ast;
+    joe_ast_init(&ast);
+    assert(joe_lex(&input, &tokens, &diagnostics));
+    assert(joe_parse(&input, &tokens, &ast, &diagnostics));
+    assert(!joe_check(&input, &ast, &diagnostics));
+    bool found_field_error = false;
+    for (size_t i = 0; i < diagnostics.count; ++i) {
+        found_field_error |= strcmp(diagnostics.items[i].code, "JOE3025") == 0;
+    }
+    assert(found_field_error);
+    joe_ast_free(&ast);
+    joe_tokens_free(&tokens);
+}
+
 #ifdef JOE_TEST_MAIN
 int main(void) {
     test_lexer_keywords_and_comments();
@@ -266,6 +288,7 @@ int main(void) {
     test_sema_reports_basic_errors();
     test_sema_checks_call_and_constant_types();
     test_sema_requires_one_module();
+    test_sema_checks_struct_constructors();
     puts("joe foundation tests: ok");
     return 0;
 }

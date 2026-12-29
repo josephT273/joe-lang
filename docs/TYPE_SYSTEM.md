@@ -89,6 +89,8 @@ The current semantic checker implements the initial subset of this design:
 - local inference from literal, name, operator, and call expressions;
 - basic checks for arithmetic, logical operators, comparisons, conditions,
   return expressions, and function argument counts.
+- initial named-type registration for structs and aliases, plus struct
+  constructor field-name and field-value checks.
 
 Composite layouts, generic constraints, module resolution, interface checking,
 and full coercion rules remain unspecified implementation work. Unknown

@@ -11,13 +11,15 @@ typedef enum {
     TYPE_INT,
     TYPE_FLOAT,
     TYPE_STRING,
-    TYPE_FUNCTION
+    TYPE_FUNCTION,
+    TYPE_NAMED
 } TypeKind;
 
 typedef struct {
     TypeKind kind;
     unsigned bits;
     bool signedness;
+    JoeSpan name;
 } Type;
 
 typedef struct {
@@ -40,15 +42,15 @@ typedef struct {
 } Checker;
 
 static Type type_unknown(void) {
-    return (Type){TYPE_UNKNOWN, 0, false};
+    return (Type){TYPE_UNKNOWN, 0, false, joe_span(0, 0)};
 }
 
 static Type type_error(void) {
-    return (Type){TYPE_ERROR, 0, false};
+    return (Type){TYPE_ERROR, 0, false, joe_span(0, 0)};
 }
 
 static Type type_int(unsigned bits, bool signedness) {
-    return (Type){TYPE_INT, bits, signedness};
+    return (Type){TYPE_INT, bits, signedness, joe_span(0, 0)};
 }
 
 static bool span_valid(JoeSpan span) {
@@ -74,20 +76,20 @@ static Type type_from_span(const Checker *checker, JoeSpan span) {
         return type_unknown();
     }
     if (source_text_is(checker, span, "bool")) {
-        return (Type){TYPE_BOOL, 1, false};
+        return (Type){TYPE_BOOL, 1, false, joe_span(0, 0)};
     }
     if (source_text_is(checker, span, "char")) {
-        return (Type){TYPE_CHAR, 32, false};
+        return (Type){TYPE_CHAR, 32, false, joe_span(0, 0)};
     }
     if (source_text_is(checker, span, "String") ||
         source_text_is(checker, span, "str")) {
-        return (Type){TYPE_STRING, 0, false};
+        return (Type){TYPE_STRING, 0, false, joe_span(0, 0)};
     }
     if (source_text_is(checker, span, "f32")) {
-        return (Type){TYPE_FLOAT, 32, true};
+        return (Type){TYPE_FLOAT, 32, true, joe_span(0, 0)};
     }
     if (source_text_is(checker, span, "f64")) {
-        return (Type){TYPE_FLOAT, 64, true};
+        return (Type){TYPE_FLOAT, 64, true, joe_span(0, 0)};
     }
     const char *text = checker->source->text + span.start;
     size_t length = span.end - span.start;
@@ -105,13 +107,19 @@ static Type type_from_span(const Checker *checker, JoeSpan span) {
             return type_int(bits, text[0] == 'i');
         }
     }
-    return type_unknown();
+    return (Type){TYPE_NAMED, 0, false, span};
 }
 
-static bool type_equal(Type left, Type right) {
+static bool type_equal(const Checker *checker, Type left, Type right) {
     if (left.kind == TYPE_UNKNOWN || right.kind == TYPE_UNKNOWN ||
         left.kind == TYPE_ERROR || right.kind == TYPE_ERROR) {
         return true;
+    }
+    if (left.kind == TYPE_NAMED && right.kind == TYPE_NAMED) {
+        size_t left_length = left.name.end - left.name.start;
+        return left_length == right.name.end - right.name.start &&
+            memcmp(checker->source->text + left.name.start,
+                   checker->source->text + right.name.start, left_length) == 0;
     }
     return left.kind == right.kind && left.bits == right.bits &&
         left.signedness == right.signedness;
@@ -138,6 +146,21 @@ static Symbol *lookup(Checker *checker, JoeSpan name) {
         }
     }
     return NULL;
+}
+
+static Type resolve_type(Checker *checker, Type type, JoeSpan span) {
+    if (type.kind != TYPE_NAMED) {
+        return type;
+    }
+    Symbol *symbol = lookup(checker, type.name);
+    if (symbol == NULL ||
+        (checker->ast->nodes[symbol->declaration - 1].kind != JOE_AST_STRUCT &&
+         checker->ast->nodes[symbol->declaration - 1].kind != JOE_AST_ENUM &&
+         checker->ast->nodes[symbol->declaration - 1].kind != JOE_AST_TYPE)) {
+        error_at(checker, span, "JOE3022", "unknown type name");
+        return type_error();
+    }
+    return type;
 }
 
 static void declare(Checker *checker, JoeSpan name, Type type,
@@ -180,10 +203,10 @@ static void check_statement(Checker *checker, JoeAstId id);
 static Type literal_type(JoeTokenKind token) {
     switch (token) {
     case JOE_TOK_TRUE:
-    case JOE_TOK_FALSE: return (Type){TYPE_BOOL, 1, false};
-    case JOE_TOK_CHAR: return (Type){TYPE_CHAR, 32, false};
-    case JOE_TOK_STRING: return (Type){TYPE_STRING, 0, false};
-    case JOE_TOK_FLOAT: return (Type){TYPE_FLOAT, 64, true};
+    case JOE_TOK_FALSE: return (Type){TYPE_BOOL, 1, false, joe_span(0, 0)};
+    case JOE_TOK_CHAR: return (Type){TYPE_CHAR, 32, false, joe_span(0, 0)};
+    case JOE_TOK_STRING: return (Type){TYPE_STRING, 0, false, joe_span(0, 0)};
+    case JOE_TOK_FLOAT: return (Type){TYPE_FLOAT, 64, true, joe_span(0, 0)};
     case JOE_TOK_INTEGER: return type_int(32, true);
     default: return type_unknown();
     }
@@ -218,9 +241,12 @@ static Type check_call(Checker *checker, JoeAstId id) {
          argument != JOE_AST_NONE; argument = next_child(checker, argument)) {
         Type argument_type = check_expression(checker, argument);
         if (parameter != JOE_AST_NONE) {
-            Type parameter_type = type_from_span(
-                checker, checker->ast->nodes[parameter - 1].type_span);
-            if (!type_equal(parameter_type, argument_type)) {
+            Type parameter_type = resolve_type(
+                checker,
+                type_from_span(checker,
+                               checker->ast->nodes[parameter - 1].type_span),
+                checker->ast->nodes[parameter - 1].type_span);
+            if (!type_equal(checker, parameter_type, argument_type)) {
                 error_at(checker, checker->ast->nodes[argument - 1].span,
                          "JOE3017",
                          "argument type does not match parameter type");
@@ -303,7 +329,7 @@ static Type check_expression(Checker *checker, JoeAstId id) {
                      "unary numeric operator requires a numeric value");
         }
         return node->token_kind == JOE_TOK_BANG ?
-            (Type){TYPE_BOOL, 1, false} : operand;
+            (Type){TYPE_BOOL, 1, false, joe_span(0, 0)} : operand;
     }
     case JOE_AST_BINARY: {
         JoeAstId left_id = first_child(checker, id);
@@ -316,10 +342,10 @@ static Type check_expression(Checker *checker, JoeAstId id) {
                 error_at(checker, node->span, "JOE3009",
                          "logical operators require bool operands");
             }
-            return (Type){TYPE_BOOL, 1, false};
+            return (Type){TYPE_BOOL, 1, false, joe_span(0, 0)};
         }
         if (operator == JOE_TOK_EQUAL) {
-            if (!type_equal(left, right)) {
+            if (!type_equal(checker, left, right)) {
                 error_at(checker, node->span, "JOE3018",
                          "assigned value has a different type");
             }
@@ -328,27 +354,63 @@ static Type check_expression(Checker *checker, JoeAstId id) {
         if (operator == JOE_TOK_EQUAL_EQUAL || operator == JOE_TOK_BANG_EQUAL ||
             operator == JOE_TOK_LESS || operator == JOE_TOK_LESS_EQUAL ||
             operator == JOE_TOK_GREATER || operator == JOE_TOK_GREATER_EQUAL) {
-            if (!type_equal(left, right)) {
+            if (!type_equal(checker, left, right)) {
                 error_at(checker, node->span, "JOE3010",
                          "comparison operands have different types");
             }
-            return (Type){TYPE_BOOL, 1, false};
+            return (Type){TYPE_BOOL, 1, false, joe_span(0, 0)};
         }
-        if (!type_equal(left, right) ||
+        if (!type_equal(checker, left, right) ||
             (!is_numeric(left) && left.kind != TYPE_UNKNOWN)) {
             error_at(checker, node->span, "JOE3011",
                      "arithmetic operands must have the same numeric type");
         }
         return left;
     }
-    case JOE_AST_CONSTRUCTOR:
-        for (JoeAstId child = next_child(checker, first_child(checker, id));
-             child != JOE_AST_NONE; child = next_child(checker, child)) {
-            (void)check_expression(checker, next_child(checker, child));
+    case JOE_AST_CONSTRUCTOR: {
+        JoeAstId type_name = first_child(checker, id);
+        Symbol *type_symbol = type_name == JOE_AST_NONE ? NULL :
+            lookup(checker, checker->ast->nodes[type_name - 1].span);
+        if (type_symbol == NULL ||
+            checker->ast->nodes[type_symbol->declaration - 1].kind !=
+                JOE_AST_STRUCT) {
+            error_at(checker, node->span, "JOE3023",
+                     "constructor target is not a known struct");
+            return type_error();
         }
-        return type_unknown();
+        JoeAstId field = next_child(checker, type_name);
+        while (field != JOE_AST_NONE) {
+            const JoeAstNode *initializer = &checker->ast->nodes[field - 1];
+            JoeAstId value = first_child(checker, field);
+            JoeAstId declared_field = first_child(checker,
+                                                  type_symbol->declaration);
+            while (declared_field != JOE_AST_NONE &&
+                   !name_equal(checker, initializer->name_span,
+                               checker->ast->nodes[declared_field - 1].name_span)) {
+                declared_field = next_child(checker, declared_field);
+            }
+            if (declared_field == JOE_AST_NONE) {
+                error_at(checker, initializer->name_span, "JOE3024",
+                         "unknown struct field");
+            } else {
+                Type expected = resolve_type(
+                    checker,
+                    type_from_span(checker,
+                                   checker->ast->nodes[declared_field - 1]
+                                       .type_span),
+                    checker->ast->nodes[declared_field - 1].type_span);
+                Type actual = check_expression(checker, value);
+                if (!type_equal(checker, expected, actual)) {
+                    error_at(checker, initializer->span, "JOE3025",
+                             "struct field value has the wrong type");
+                }
+            }
+            field = next_child(checker, field);
+        }
+        return type_symbol->type;
+    }
     case JOE_AST_CLOSURE:
-        return (Type){TYPE_FUNCTION, 0, false};
+        return (Type){TYPE_FUNCTION, 0, false, joe_span(0, 0)};
     case JOE_AST_BLOCK:
         enter_scope(checker);
         for (JoeAstId child = first_child(checker, id); child != JOE_AST_NONE;
@@ -405,8 +467,11 @@ static void check_statement(Checker *checker, JoeAstId id) {
     case JOE_AST_LET: {
         JoeAstId initializer = first_child(checker, id);
         Type actual = check_expression(checker, initializer);
-        Type declared = type_from_span(checker, node->type_span);
-        if (span_valid(node->type_span) && !type_equal(declared, actual)) {
+        Type declared = resolve_type(checker, type_from_span(checker,
+                                                             node->type_span),
+                                     node->type_span);
+        if (span_valid(node->type_span) &&
+            !type_equal(checker, declared, actual)) {
             error_at(checker, node->type_span, "JOE3014",
                      "initializer type does not match binding type");
         }
@@ -419,7 +484,7 @@ static void check_statement(Checker *checker, JoeAstId id) {
         if (first_child(checker, id) != JOE_AST_NONE) {
             actual = check_expression(checker, first_child(checker, id));
         }
-        if (!type_equal(checker->current_return, actual)) {
+        if (!type_equal(checker, checker->current_return, actual)) {
             error_at(checker, node->span, "JOE3015",
                      "return expression does not match function return type");
         }
@@ -466,15 +531,18 @@ static void check_statement(Checker *checker, JoeAstId id) {
 static void check_function(Checker *checker, JoeAstId function) {
     const JoeAstNode *node = &checker->ast->nodes[function - 1];
     checker->current_return = span_valid(node->type_span) ?
-        type_from_span(checker, node->type_span) :
-        (Type){TYPE_UNIT, 0, false};
+        resolve_type(checker, type_from_span(checker, node->type_span),
+                     node->type_span) :
+        (Type){TYPE_UNIT, 0, false, joe_span(0, 0)};
     enter_scope(checker);
     for (JoeAstId child = first_child(checker, function);
          child != JOE_AST_NONE; child = next_child(checker, child)) {
         const JoeAstNode *child_node = &checker->ast->nodes[child - 1];
         if (child_node->kind == JOE_AST_PARAM) {
             declare(checker, child_node->name_span,
-                    type_from_span(checker, child_node->type_span), child);
+                    resolve_type(checker,
+                                 type_from_span(checker, child_node->type_span),
+                                 child_node->type_span), child);
         } else if (child_node->kind == JOE_AST_BLOCK) {
             check_statement(checker, child);
         }
@@ -507,9 +575,13 @@ bool joe_check(const JoeSource *source, const JoeAst *ast,
     for (JoeAstId child = first_child(&checker, root); child != JOE_AST_NONE;
          child = next_child(&checker, child)) {
         JoeAstNode *node = &ast->nodes[child - 1];
-        if (node->kind == JOE_AST_FN) {
+        if (node->kind == JOE_AST_STRUCT || node->kind == JOE_AST_ENUM ||
+            node->kind == JOE_AST_TYPE) {
             declare(&checker, node->name_span,
-                    (Type){TYPE_FUNCTION, 0, false}, child);
+                    (Type){TYPE_NAMED, 0, false, node->name_span}, child);
+        } else if (node->kind == JOE_AST_FN) {
+            declare(&checker, node->name_span,
+                    (Type){TYPE_FUNCTION, 0, false, joe_span(0, 0)}, child);
         } else if (node->kind == JOE_AST_CONST) {
             declare(&checker, node->name_span,
                     type_from_span(&checker, node->type_span), child);
@@ -517,7 +589,7 @@ bool joe_check(const JoeSource *source, const JoeAst *ast,
                    first_child(&checker, child) != JOE_AST_NONE) {
             JoeAstId function = first_child(&checker, child);
             declare(&checker, ast->nodes[function - 1].name_span,
-                    (Type){TYPE_FUNCTION, 0, false}, function);
+                    (Type){TYPE_FUNCTION, 0, false, joe_span(0, 0)}, function);
         }
     }
     for (JoeAstId child = first_child(&checker, root); child != JOE_AST_NONE;
@@ -531,11 +603,21 @@ bool joe_check(const JoeSource *source, const JoeAst *ast,
         } else if (kind == JOE_AST_CONST) {
             JoeAstId initializer = first_child(&checker, child);
             Type actual = check_expression(&checker, initializer);
-            Type declared = type_from_span(&checker,
-                                           ast->nodes[child - 1].type_span);
-            if (!type_equal(declared, actual)) {
+            Type declared = resolve_type(
+                &checker,
+                type_from_span(&checker, ast->nodes[child - 1].type_span),
+                ast->nodes[child - 1].type_span);
+            if (!type_equal(&checker, declared, actual)) {
                 error_at(&checker, ast->nodes[child - 1].span, "JOE3014",
                          "initializer type does not match constant type");
+            }
+        } else if (kind == JOE_AST_STRUCT) {
+            for (JoeAstId field = first_child(&checker, child);
+                 field != JOE_AST_NONE; field = next_child(&checker, field)) {
+                resolve_type(&checker,
+                             type_from_span(&checker,
+                                            ast->nodes[field - 1].type_span),
+                             ast->nodes[field - 1].type_span);
             }
         }
     }

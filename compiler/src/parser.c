@@ -243,6 +243,7 @@ static JoeAstId parse_primary(Parser *parser) {
                 expect(parser, JOE_TOK_IDENTIFIER, "expected constructor field");
                 expect(parser, JOE_TOK_COLON, "expected ':' after field");
                 JoeAstId field = node(parser, JOE_AST_FIELD, field_start->span);
+                parser->ast->nodes[field - 1].name_span = field_start->span;
                 child(parser, field, parse_expression(parser, 0));
                 child(parser, constructor, field);
                 if (!match(parser, JOE_TOK_COMMA)) {
@@ -505,16 +506,20 @@ static JoeAstId parse_block(Parser *parser) {
 
 static JoeAstId parse_struct(Parser *parser) {
     const JoeToken *start = previous(parser);
+    const JoeToken *name = peek(parser);
     expect(parser, JOE_TOK_IDENTIFIER, "expected struct name");
     parse_type_parameters(parser);
     JoeAstId structure = node(parser, JOE_AST_STRUCT, start->span);
+    parser->ast->nodes[structure - 1].name_span = name->span;
     expect(parser, JOE_TOK_LBRACE, "expected '{' after struct name");
     while (!check(parser, JOE_TOK_RBRACE) && !at_end(parser)) {
         const JoeToken *field_start = peek(parser);
         expect(parser, JOE_TOK_IDENTIFIER, "expected field name");
         expect(parser, JOE_TOK_COLON, "expected ':' after field name");
-        parse_type(parser);
+        JoeSpan type_span = parse_type_span(parser);
         JoeAstId field = node(parser, JOE_AST_FIELD, field_start->span);
+        parser->ast->nodes[field - 1].name_span = field_start->span;
+        parser->ast->nodes[field - 1].type_span = type_span;
         child(parser, structure, field);
         if (!match(parser, JOE_TOK_COMMA)) {
             if (!check(parser, JOE_TOK_RBRACE)) {
@@ -551,9 +556,11 @@ static JoeAstId parse_enum(Parser *parser) {
                 const JoeToken *field_start = peek(parser);
                 expect(parser, JOE_TOK_IDENTIFIER, "expected variant field");
                 expect(parser, JOE_TOK_COLON, "expected ':' after variant field");
-                parse_type(parser);
-                child(parser, variant, node(parser, JOE_AST_FIELD,
-                                            field_start->span));
+                JoeSpan type_span = parse_type_span(parser);
+                JoeAstId field = node(parser, JOE_AST_FIELD, field_start->span);
+                parser->ast->nodes[field - 1].name_span = field_start->span;
+                parser->ast->nodes[field - 1].type_span = type_span;
+                child(parser, variant, field);
                 if (!match(parser, JOE_TOK_COMMA)) {
                     break;
                 }
@@ -654,11 +661,13 @@ static JoeAstId parse_const(Parser *parser) {
 
 static JoeAstId parse_type_alias(Parser *parser) {
     const JoeToken *start = previous(parser);
+    const JoeToken *name = peek(parser);
     expect(parser, JOE_TOK_IDENTIFIER, "expected type alias name");
     parse_type_parameters(parser);
     expect(parser, JOE_TOK_EQUAL, "expected '=' in type alias");
     JoeAstId alias = node(parser, JOE_AST_TYPE, start->span);
-    parse_type(parser);
+    parser->ast->nodes[alias - 1].name_span = name->span;
+    parser->ast->nodes[alias - 1].type_span = parse_type_span(parser);
     (void)match(parser, JOE_TOK_SEMICOLON);
     return alias;
 }
