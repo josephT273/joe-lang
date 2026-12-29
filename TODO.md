@@ -102,8 +102,8 @@ Begin only after the Phase 1 acceptance gate.
 
 - [x] Enforce immutable-by-default local bindings.
 - [x] Reject use of a moved non-`Copy` local value.
+- [x] Add conservative shared and mutable borrow checks for local bindings.
 - [ ] Track moves through fields and aggregate paths.
-- [ ] Implement shared and mutable borrows.
 - [ ] Validate lifetimes and reference escape.
 - [ ] Add deterministic drop tracking.
 - [ ] Define safe concurrency traits and data-race checks.

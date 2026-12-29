@@ -40,6 +40,7 @@ Implemented:
   function calls, operators, conditions, returns, and `let` inference.
 - immutable-by-default local bindings with `let mut` assignment validation;
 - initial local move checking for non-`Copy` values;
+- conservative shared/mutable borrow checks for local bindings;
 - initial backend-independent IR and `joec --emit-c` C17 generation for integer
   arithmetic, comparisons, conditionals, `while` loops, locals, parameters,
   returns, and direct function calls.

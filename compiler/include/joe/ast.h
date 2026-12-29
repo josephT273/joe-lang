@@ -58,7 +58,8 @@ typedef enum {
     JOE_TYPE_FLOAT,
     JOE_TYPE_STRING,
     JOE_TYPE_FUNCTION,
-    JOE_TYPE_NAMED
+    JOE_TYPE_NAMED,
+    JOE_TYPE_REFERENCE
 } JoeTypeKind;
 
 typedef struct {

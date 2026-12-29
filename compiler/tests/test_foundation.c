@@ -404,6 +404,33 @@ static void test_sema_rejects_use_after_move(void) {
     joe_tokens_free(&tokens);
 }
 
+static void test_sema_checks_basic_borrows(void) {
+    JoeSource input = source(
+        "module borrowing\n"
+        "fn main() -> i32 {\n"
+        "    let mut value: i32 = 1\n"
+        "    let first = &value\n"
+        "    let second = &value\n"
+        "    value = 2\n"
+        "    return value\n"
+        "}\n");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    JoeAst ast;
+    joe_ast_init(&ast);
+    assert(joe_lex(&input, &tokens, &diagnostics));
+    assert(joe_parse(&input, &tokens, &ast, &diagnostics));
+    assert(!joe_check(&input, &ast, &diagnostics));
+    bool found_borrow_error = false;
+    for (size_t i = 0; i < diagnostics.count; ++i) {
+        found_borrow_error |= strcmp(diagnostics.items[i].code, "JOE5005") == 0;
+    }
+    assert(found_borrow_error);
+    joe_ast_free(&ast);
+    joe_tokens_free(&tokens);
+}
+
 #ifdef JOE_TEST_MAIN
 int main(void) {
     test_lexer_keywords_and_comments();
@@ -425,6 +452,7 @@ int main(void) {
     test_ir_rejects_control_outside_loop();
     test_sema_enforces_mutable_bindings();
     test_sema_rejects_use_after_move();
+    test_sema_checks_basic_borrows();
     puts("joe foundation tests: ok");
     return 0;
 }

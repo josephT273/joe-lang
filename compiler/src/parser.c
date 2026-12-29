@@ -406,6 +406,10 @@ static JoeAstId parse_expression(Parser *parser, int minimum_precedence) {
         match(parser, JOE_TOK_AMP) || match(parser, JOE_TOK_STAR)) {
         const JoeToken *operator = previous(parser);
         JoeAstId unary = node(parser, JOE_AST_UNARY, operator->span);
+        if (operator->kind == JOE_TOK_AMP) {
+            parser->ast->nodes[unary - 1].mutable_binding =
+                match(parser, JOE_TOK_MUT);
+        }
         parser->ast->nodes[unary - 1].token_kind = operator->kind;
         child(parser, unary, parse_expression(parser, 8));
         left = unary;

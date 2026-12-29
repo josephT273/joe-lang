@@ -27,6 +27,12 @@ moved into another binding. This is deliberately limited to local move paths;
 struct field moves, partial moves, borrows, and lifetime regions are not yet
 implemented.
 
+The checker also has a conservative lexical borrow pass for `&value` and
+`&mut value`: shared borrows may coexist, mutable borrows require `let mut`,
+mutable and shared borrows cannot overlap, and mutation while borrowed is
+rejected. Borrow release is currently function-scoped rather than
+last-use/lifetime based.
+
 ## Borrowing
 
 `&T` is a shared borrow and `&mut T` is an exclusive mutable borrow.

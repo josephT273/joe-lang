@@ -14,7 +14,8 @@ typedef enum {
     TYPE_FLOAT,
     TYPE_STRING,
     TYPE_FUNCTION,
-    TYPE_NAMED
+    TYPE_NAMED,
+    TYPE_REFERENCE
 } TypeKind;
 
 typedef struct {
@@ -31,6 +32,8 @@ typedef struct {
     unsigned depth;
     bool mutable_binding;
     bool moved;
+    unsigned shared_borrows;
+    bool mutable_borrowed;
 } Symbol;
 
 #define MAX_SYMBOLS 512
@@ -55,6 +58,10 @@ static Type type_error(void) {
 
 static Type type_int(unsigned bits, bool signedness) {
     return (Type){TYPE_INT, bits, signedness, joe_span(0, 0)};
+}
+
+static Type type_reference(bool mutable_reference) {
+    return (Type){TYPE_REFERENCE, 0, mutable_reference, joe_span(0, 0)};
 }
 
 static bool span_valid(JoeSpan span) {
@@ -133,6 +140,9 @@ static bool type_equal(const Checker *checker, Type left, Type right) {
             memcmp(checker->source->text + left.name.start,
                    checker->source->text + right.name.start, left_length) == 0;
     }
+    if (left.kind == TYPE_REFERENCE && right.kind == TYPE_REFERENCE) {
+        return left.signedness == right.signedness;
+    }
     return left.kind == right.kind && left.bits == right.bits &&
         left.signedness == right.signedness;
 }
@@ -144,7 +154,7 @@ static bool is_numeric(Type type) {
 static bool is_copy_type(Type type) {
     return type.kind == TYPE_BOOL || type.kind == TYPE_CHAR ||
         type.kind == TYPE_INT || type.kind == TYPE_FLOAT ||
-        type.kind == TYPE_FUNCTION;
+        type.kind == TYPE_FUNCTION || type.kind == TYPE_REFERENCE;
 }
 
 static Type record_type(Checker *checker, JoeAstId id, Type type) {
@@ -233,7 +243,8 @@ static void declare(Checker *checker, JoeSpan name, Type type,
         return;
     }
     checker->symbols[checker->symbol_count++] =
-        (Symbol){name, type, declaration, checker->depth, mutable_binding, false};
+        (Symbol){name, type, declaration, checker->depth, mutable_binding, false,
+                 0, false};
 }
 
 static void enter_scope(Checker *checker) {
@@ -374,7 +385,34 @@ static Type check_expression(Checker *checker, JoeAstId id) {
         return record_type(checker, id, base_type);
     }
     case JOE_AST_UNARY: {
-        Type operand = check_expression(checker, first_child(checker, id));
+        JoeAstId operand_id = first_child(checker, id);
+        Type operand = check_expression(checker, operand_id);
+        if (node->token_kind == JOE_TOK_AMP &&
+            operand_id != JOE_AST_NONE &&
+            checker->ast->nodes[operand_id - 1].kind == JOE_AST_NAME) {
+            Symbol *source = lookup(checker,
+                                    checker->ast->nodes[operand_id - 1].span);
+            bool mutable_reference = node->mutable_binding;
+            if (source != NULL) {
+                if (mutable_reference && !source->mutable_binding) {
+                    error_at(checker, node->span, "JOE5002",
+                             "mutable borrow requires a mutable binding");
+                } else if (mutable_reference &&
+                           (source->mutable_borrowed ||
+                            source->shared_borrows != 0)) {
+                    error_at(checker, node->span, "JOE5003",
+                             "cannot mutably borrow an already borrowed value");
+                } else if (!mutable_reference && source->mutable_borrowed) {
+                    error_at(checker, node->span, "JOE5004",
+                             "cannot shared-borrow a mutably borrowed value");
+                } else if (mutable_reference) {
+                    source->mutable_borrowed = true;
+                } else {
+                    ++source->shared_borrows;
+                }
+            }
+            return record_type(checker, id, type_reference(mutable_reference));
+        }
         if (node->token_kind == JOE_TOK_BANG &&
             operand.kind != TYPE_BOOL && operand.kind != TYPE_UNKNOWN) {
             error_at(checker, node->span, "JOE3007",
@@ -409,6 +447,12 @@ static Type check_expression(Checker *checker, JoeAstId id) {
                 if (target != NULL && !target->mutable_binding) {
                     error_at(checker, checker->ast->nodes[left_id - 1].span,
                              "JOE3030", "cannot assign to an immutable binding");
+                }
+                if (target != NULL &&
+                    (target->mutable_borrowed || target->shared_borrows != 0)) {
+                    error_at(checker, checker->ast->nodes[left_id - 1].span,
+                             "JOE5005",
+                             "cannot mutate a borrowed value");
                 }
             }
             if (!type_equal(checker, left, right)) {
