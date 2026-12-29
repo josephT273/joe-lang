@@ -46,6 +46,8 @@ stage should call GCC, emit C, or depend on a backend data structure.
 The repository now contains a small backend-independent IR with explicit
 integer constants, arithmetic, comparisons, conditionals, `while` loops,
 negation, direct calls, parameters, and returns.
+The IR builder also rejects loop-control instructions outside a loop before
+code generation.
 `joec --emit-c file.joe` lowers the checked basic-language subset to readable
 C17. The generated C is then compiled by an external GCC or Clang invocation;
 the driver does not yet own `build` or `run` commands.

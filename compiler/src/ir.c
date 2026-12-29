@@ -14,6 +14,7 @@ typedef struct {
     JoeDiagnosticBag *diagnostics;
     Local locals[64];
     size_t local_count;
+    unsigned loop_depth;
 } Lowerer;
 
 static JoeAstId first_child(const JoeAst *ast, JoeAstId id) {
@@ -320,16 +321,24 @@ static bool lower_statement(Lowerer *lowerer, const JoeAst *ast, JoeAstId id) {
             return false;
         }
         begin->left = condition_value;
+        ++lowerer->loop_depth;
         JoeAstId body = next_child(ast, condition);
         for (JoeAstId statement = first_child(ast, body);
              statement != JOE_AST_NONE; statement = next_child(ast, statement)) {
             if (!lower_statement(lowerer, ast, statement)) {
+                --lowerer->loop_depth;
                 return false;
             }
         }
+        --lowerer->loop_depth;
         return add_instruction(lowerer, JOE_IR_WHILE_END) != NULL;
     }
     if (node->kind == JOE_AST_BREAK || node->kind == JOE_AST_CONTINUE) {
+        if (lowerer->loop_depth == 0) {
+            ir_error(lowerer, node->span, "JOE4013",
+                     "loop control is only valid inside a loop");
+            return false;
+        }
         return add_instruction(lowerer, node->kind == JOE_AST_BREAK ?
                                JOE_IR_BREAK : JOE_IR_CONTINUE) != NULL;
     }

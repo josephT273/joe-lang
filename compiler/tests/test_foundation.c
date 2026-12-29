@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static JoeSource source(const char *text) {
@@ -327,6 +328,29 @@ static void test_sema_checks_single_file_imports(void) {
     joe_tokens_free(&tokens);
 }
 
+static void test_ir_rejects_control_outside_loop(void) {
+    JoeSource input = source("module control\nfn main() -> i32 { break }\n");
+    JoeDiagnosticBag diagnostics;
+    joe_diagnostics_init(&diagnostics);
+    JoeTokenArray tokens;
+    JoeAst ast;
+    JoeIrModule *module = malloc(sizeof(*module));
+    assert(module != NULL);
+    joe_ast_init(&ast);
+    assert(joe_lex(&input, &tokens, &diagnostics));
+    assert(joe_parse(&input, &tokens, &ast, &diagnostics));
+    assert(joe_check(&input, &ast, &diagnostics));
+    assert(!joe_ir_build(&input, &ast, module, &diagnostics));
+    bool found_loop_error = false;
+    for (size_t i = 0; i < diagnostics.count; ++i) {
+        found_loop_error |= strcmp(diagnostics.items[i].code, "JOE4013") == 0;
+    }
+    assert(found_loop_error);
+    free(module);
+    joe_ast_free(&ast);
+    joe_tokens_free(&tokens);
+}
+
 #ifdef JOE_TEST_MAIN
 int main(void) {
     test_lexer_keywords_and_comments();
@@ -345,6 +369,7 @@ int main(void) {
     test_sema_checks_struct_constructors();
     test_sema_checks_integer_literal_range();
     test_sema_checks_single_file_imports();
+    test_ir_rejects_control_outside_loop();
     puts("joe foundation tests: ok");
     return 0;
 }

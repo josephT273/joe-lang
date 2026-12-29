@@ -41,6 +41,7 @@ Implemented:
 - initial backend-independent IR and `joec --emit-c` C17 generation for integer
   arithmetic, comparisons, conditionals, `while` loops, locals, parameters,
   returns, and direct function calls.
+- IR validation for `break` and `continue` loop context;
 - controlled native driver commands: `joec --build` and `joec --run`;
 
 Not implemented yet:
